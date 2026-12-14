@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#050817" />
+
+    <title>CHRISTMAS 2K26 — Enter the Christmas Universe</title>
+    <meta
+      name="description"
+      content="Step into a magical Christmas universe. Discover an interactive world of glowing stars, a spectacular particle Christmas tree and unforgettable Christmas wishes."
+    />
+
+    <!-- Open Graph / Social Sharing -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://ishan142005.github.io/Christmas-2k26/" />
+    <meta property="og:title" content="CHRISTMAS 2K26 — Enter the Christmas Universe" />
+    <meta
+      property="og:description"
+      content="Step into a magical Christmas universe. Discover an interactive world of glowing stars, a spectacular particle Christmas tree and unforgettable Christmas wishes."
+    />
+    <meta property="og:image" content="https://ishan142005.github.io/Christmas-2k26/assets/og-preview.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="675" />
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="CHRISTMAS 2K26 — Enter the Christmas Universe" />
+    <meta
+      name="twitter:description"
+      content="Step into a magical Christmas universe. Discover an interactive world of glowing stars, a spectacular particle Christmas tree and unforgettable Christmas wishes."
+    />
+    <meta name="twitter:image" content="https://ishan142005.github.io/Christmas-2k26/assets/og-preview.jpg" />
+
+    <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+
+    <!-- Premium Editorial Serif + Modern Sans Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <!-- Full-Screen 3D WebGL Canvas Mount -->
+    <div id="canvas-container" class="canvas-container" aria-live="off"></div>
+
+    <!-- Graceful Fallback when WebGL is Unavailable or Context Lost -->
+    <div id="webgl-fallback" class="webgl-fallback" hidden>
+      <div class="fallback-aurora"></div>
+      <div class="fallback-stars"></div>
+      <div class="fallback-content">
+        <div class="fallback-star-emblem" aria-hidden="true">✦</div>
+        <p class="fallback-eyebrow">CHRISTMAS 2K26</p>
+        <h2 class="fallback-title">Welcome to the Christmas Universe</h2>
+        <p class="fallback-copy" id="webgl-fallback-reason">
+          Your device does not currently have WebGL hardware acceleration enabled, so we prepared a
+          serene starlight atmosphere for you. You can still read the Christmas message and craft
+          personalized Christmas greetings below.
+        </p>
+      </div>
+    </div>
+
+    <!-- Subtle Vignette for Cinematic Framing -->
+    <div class="cinematic-vignette" aria-hidden="true"></div>
+
+    <!-- Desktop Custom Cursor & Subtle Sparkle Trail -->
+    <canvas id="cursor-trail-canvas" class="cursor-trail-canvas" aria-hidden="true"></canvas>
+    <div id="custom-cursor-ring" class="custom-cursor-ring" aria-hidden="true"></div>
+    <div id="custom-cursor-dot" class="custom-cursor-dot" aria-hidden="true"></div>
+
+    <!-- ===================================================================== -->
+    <!-- CINEMATIC OPENING EXPERIENCE OVERLAY                                  -->
+    <!-- ===================================================================== -->
+    <section
+      id="intro-overlay"
+      class="intro-overlay"
+      data-stage="opening"
+      aria-label="Opening Experience"
+    >
+      <button id="intro-skip-btn" class="intro-skip-btn" type="button">
+        <span>Skip Intro</span>
+        <i data-lucide="chevron-right" class="icon-xs"></i>
+      </button>
+
+      <div class="intro-content">
+        <p class="intro-eyebrow">THE MAGIC IS HERE.</p>
+        <h1 class="intro-title">CHRISTMAS 2K26</h1>
+        <p class="intro-subtitle">Enter the Christmas Universe</p>
+
+        <button id="intro-enter-btn" class="intro-enter-btn" type="button">
+          <span class="enter-btn-glow" aria-hidden="true"></span>
+          <span class="enter-btn-label">ENTER</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MINIMAL TOP HEADER                                                    -->
+    <!-- ===================================================================== -->
+    <header id="top-header" class="top-header">
+      <div class="brand-lockup">
+        <span class="brand-star" aria-hidden="true">✦</span>
+        <span class="brand-title">CHRISTMAS 2K26</span>
+      </div>
+
+      <div id="explore-badge" class="explore-badge" role="status">
+        <span class="explore-dot" aria-hidden="true"></span>
+        <span>Explore Mode · Drag to orbit</span>
+      </div>
+    </header>
+
+    <!-- Subtle Interaction Hint (Auto-fades cleanly) -->
+    <div id="interaction-hint" class="interaction-hint" aria-hidden="true">
+      Click or tap the tree to awaken a burst of starlight
+    </div>
+
+    <!-- Floating Wish Banner on Tree Click -->
+    <div id="tree-wish-banner" class="tree-wish-banner" role="status" aria-live="polite">
+      <span class="wish-ornament" aria-hidden="true">✦</span>
+      <p id="tree-wish-text" class="tree-wish-text"></p>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- FLOATING MINIMAL CONTROL DOCK                                         -->
+    <!-- ===================================================================== -->
+    <nav id="control-dock" class="control-dock" aria-label="Christmas Universe Controls">
+      <div class="dock-inner">
+        <button
+          id="ctrl-sound"
+          class="dock-btn"
+          type="button"
+          aria-pressed="false"
+          title="Toggle winter soundscape"
+        >
+          <span id="sound-icon-off" class="dock-icon">
+            <i data-lucide="volume-x"></i>
+          </span>
+          <span id="sound-icon-on" class="dock-icon" hidden>
+            <i data-lucide="volume-2"></i>
+          </span>
+          <span id="sound-label" class="dock-label">Sound</span>
+        </button>
+
+        <button
+          id="ctrl-explore"
+          class="dock-btn"
+          type="button"
+          aria-pressed="false"
+          title="Rotate and explore the tree in 360°"
+        >
+          <span class="dock-icon"><i data-lucide="compass"></i></span>
+          <span class="dock-label">Explore</span>
+        </button>
+
+        <button
+          id="ctrl-magic"
+          class="dock-btn"
+          type="button"
+          aria-pressed="false"
+          title="Expand tree into a cosmic cloud and reassemble"
+        >
+          <span class="dock-icon"><i data-lucide="sparkles"></i></span>
+          <span class="dock-label label-desktop">Particle Magic</span>
+          <span class="dock-label label-mobile">Magic</span>
+        </button>
+
+        <button
+          id="ctrl-star"
+          class="dock-btn"
+          type="button"
+          title="Launch a shooting star across the night sky"
+        >
+          <span class="dock-icon"><i data-lucide="star"></i></span>
+          <span class="dock-label label-desktop">Shooting Star</span>
+          <span class="dock-label label-mobile">Star</span>
+        </button>
+
+        <button
+          id="ctrl-message"
+          class="dock-btn"
+          type="button"
+          title="Read the Christmas message"
+        >
+          <span class="dock-icon"><i data-lucide="mail"></i></span>
+          <span class="dock-label">Message</span>
+        </button>
+
+        <button
+          id="ctrl-greeting"
+          class="dock-btn dock-btn-accent"
+          type="button"
+          title="Create your personalized Christmas greeting"
+        >
+          <span class="dock-icon"><i data-lucide="gift"></i></span>
+          <span class="dock-label label-desktop">Create Greeting</span>
+          <span class="dock-label label-mobile">Greeting</span>
+        </button>
+
+        <button
+          id="ctrl-share"
+          class="dock-btn"
+          type="button"
+          aria-expanded="false"
+          aria-controls="share-popover"
+          title="Share the Christmas Universe"
+        >
+          <span class="dock-icon"><i data-lucide="share-2"></i></span>
+          <span class="dock-label">Share</span>
+        </button>
+      </div>
+
+      <!-- Share Popover anchored cleanly above dock -->
+      <div id="share-popover" class="share-popover" role="dialog" aria-label="Share options" aria-hidden="true">
+        <p class="popover-title">Share the Magic</p>
+        <div class="popover-actions">
+          <button id="share-copy-btn" class="popover-btn" type="button">
+            <i data-lucide="copy" class="icon-sm"></i>
+            <span>Copy Link</span>
+          </button>
+          <button id="share-wa-btn" class="popover-btn" type="button">
+            <i data-lucide="message-circle" class="icon-sm"></i>
+            <span>WhatsApp</span>
+          </button>
+          <button id="share-native-btn" class="popover-btn" type="button">
+            <i data-lucide="send" class="icon-sm"></i>
+            <span>Share Sheet</span>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- THE CHRISTMAS MESSAGE OVERLAY                                         -->
+    <!-- ===================================================================== -->
+    <div
+      id="message-modal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="christmas-message-headline"
+      aria-hidden="true"
+    >
+      <div class="modal-card message-card">
+        <div class="message-particles" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+
+        <button
+          id="message-close"
+          class="modal-close-btn"
+          type="button"
+          aria-label="Close Christmas message"
+        >
+          <i data-lucide="x" class="icon-sm"></i>
+        </button>
+
+        <div class="message-crest" aria-hidden="true">✦</div>
+        <h2 id="christmas-message-headline" class="message-headline">
+          Somewhere between the stars and the snow, magic finds its way to us.
+        </h2>
+        <div class="message-divider" aria-hidden="true"></div>
+        <p class="message-body">
+          May your world be filled with warmth, wonder, unforgettable moments and a little extra
+          magic.
+        </p>
+        <p class="message-signature">MERRY CHRISTMAS 2K26</p>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PERSONALIZED GREETING BUILDER — "CREATE YOUR CHRISTMAS MAGIC"         -->
+    <!-- ===================================================================== -->
+    <div
+      id="greeting-modal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="greeting-modal-title"
+      aria-hidden="true"
+    >
+      <div class="modal-card greeting-modal-card">
+        <button
+          id="greeting-close"
+          class="modal-close-btn"
+          type="button"
+          aria-label="Close greeting creator"
+        >
+          <i data-lucide="x" class="icon-sm"></i>
+        </button>
+
+        <div class="greeting-header">
+          <p class="greeting-eyebrow">PERSONALIZED EXPERIENCE</p>
+          <h2 id="greeting-modal-title" class="greeting-title">CREATE YOUR CHRISTMAS MAGIC</h2>
+        </div>
+
+        <div class="greeting-grid">
+          <form id="greeting-form" class="greeting-form" novalidate>
+            <div class="field-group">
+              <label for="greeting-sender" class="field-label">Your Name</label>
+              <input
+                id="greeting-sender"
+                name="sender"
+                type="text"
+                class="field-input"
+                maxlength="40"
+                autocomplete="name"
+                placeholder="e.g. Elena"
+                required
+              />
+            </div>
+
+            <div class="field-group">
+              <label for="greeting-recipient" class="field-label">Recipient's Name</label>
+              <input
+                id="greeting-recipient"
+                name="recipient"
+                type="text"
+                class="field-input"
+                maxlength="40"
+                placeholder="e.g. Marcus"
+                required
+              />
+            </div>
+
+            <div class="field-group">
+              <div class="field-label-row">
+                <label for="greeting-message" class="field-label">Personal Message</label>
+                <span id="greeting-char-count" class="char-counter">0 / 280</span>
+              </div>
+              <textarea
+                id="greeting-message"
+                name="message"
+                class="field-textarea"
+                rows="3"
+                maxlength="280"
+                placeholder="Write a heartfelt Christmas wish..."
+                required
+              ></textarea>
+            </div>
+
+            <p id="greeting-error" class="form-error" role="alert" hidden></p>
+
+            <button type="submit" class="primary-gold-btn">
+              <i data-lucide="sparkles" class="icon-sm"></i>
+              <span>Generate Greeting Card</span>
+            </button>
+          </form>
+
+          <!-- Live Luxury Foil Greeting Card Preview -->
+          <div class="greeting-preview-column">
+            <div id="greeting-card-preview" class="luxury-greeting-card">
+              <div class="card-corner tl" aria-hidden="true"></div>
+              <div class="card-corner tr" aria-hidden="true"></div>
+              <div class="card-corner bl" aria-hidden="true"></div>
+              <div class="card-corner br" aria-hidden="true"></div>
+
+              <div class="card-crest" aria-hidden="true">✦</div>
+              <p class="card-kicker">CHRISTMAS 2K26</p>
+              <p id="card-preview-recipient" class="card-recipient">Dearest Friend,</p>
+              <p id="card-preview-message" class="card-message">
+                May your Christmas 2K26 glow with starlight, timeless warmth, and unforgettable
+                moments of joy.
+              </p>
+              <div class="card-rule" aria-hidden="true"></div>
+              <p id="card-preview-sender" class="card-sender">With love, Your Name</p>
+            </div>
+
+            <div id="greeting-share-actions" class="greeting-share-actions">
+              <button id="greeting-copy-link" class="secondary-glass-btn" type="button">
+                <i data-lucide="copy" class="icon-sm"></i>
+                <span>Copy Link</span>
+              </button>
+              <button id="greeting-share-wa" class="secondary-glass-btn" type="button">
+                <i data-lucide="message-circle" class="icon-sm"></i>
+                <span>WhatsApp</span>
+              </button>
+              <button id="greeting-share-native" class="secondary-glass-btn" type="button">
+                <i data-lucide="send" class="icon-sm"></i>
+                <span>Share</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- RECEIVED SHARED GREETING CARD MODAL (?g=...)                          -->
+    <!-- ===================================================================== -->
+    <div
+      id="received-greeting-modal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="received-recipient"
+      aria-hidden="true"
+    >
+      <div class="modal-card received-card-shell">
+        <div class="luxury-greeting-card received-luxury-card">
+          <div class="card-corner tl" aria-hidden="true"></div>
+          <div class="card-corner tr" aria-hidden="true"></div>
+          <div class="card-corner bl" aria-hidden="true"></div>
+          <div class="card-corner br" aria-hidden="true"></div>
+
+          <div class="card-crest" aria-hidden="true">✦</div>
+          <p class="card-kicker">A CHRISTMAS 2K26 WISH FOR YOU</p>
+          <h2 id="received-recipient" class="card-recipient received-heading">For You</h2>
+          <p id="received-message" class="card-message received-body"></p>
+          <div class="card-rule" aria-hidden="true"></div>
+          <p id="received-sender" class="card-sender received-from"></p>
+        </div>
+
+        <div class="received-actions">
+          <button id="received-enter-btn" class="primary-gold-btn" type="button">
+            <i data-lucide="sparkles" class="icon-sm"></i>
+            <span>Enter the Christmas Universe</span>
+          </button>
+          <button id="received-create-btn" class="secondary-glass-btn" type="button">
+            <i data-lucide="gift" class="icon-sm"></i>
+            <span>Create Your Own</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Subtle Floating Toast Notification -->
+    <div id="toast-notification" class="toast-notification" role="status" aria-live="polite">
+      <i data-lucide="check" class="icon-xs toast-icon"></i>
+      <span id="toast-text"></span>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
