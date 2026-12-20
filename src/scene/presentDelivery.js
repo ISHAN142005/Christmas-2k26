@@ -395,6 +395,33 @@ export function createPresentDeliverySystem(quality) {
     showGiantGift,
     hideGiantGift,
     openGiantGift,
+    setCinemaGiftState({
+      visible = true,
+      scale = 2.25,
+      x = 0,
+      y = 6.4,
+      z = 12.2,
+      rotY = 0,
+      bowLift = 0,
+      lidAngle = 0,
+      glowOpacity = 0,
+      lightIntensity = 2.8
+    } = {}) {
+      if (giantTween) {
+        giantTween.kill();
+        giantTween = null;
+      }
+      giantActive = false; // Hand off full control to cinema timeline
+      giantGift.root.visible = visible;
+      giantGift.root.scale.setScalar(Math.max(0.001, scale));
+      giantGift.root.position.set(x, y, z);
+      giantGift.root.rotation.set(0, rotY, 0);
+      giantGift.bowGroup.position.set(0, 0.24 + bowLift, 0.62);
+      giantGift.bowGroup.scale.setScalar(1 + bowLift * 0.24);
+      giantGift.lidPivot.rotation.set(lidAngle, 0, 0);
+      giantGift.innerGlowMat.uniforms.uOpacity.value = glowOpacity;
+      giantGift.innerLight.intensity = lightIntensity;
+    },
     isDeliveryClickable: () => deliveryState === 'landed',
     isGiantGiftActive: () => giantActive,
     getDeliveryPosition: () => deliveryGift.root.position.clone(),

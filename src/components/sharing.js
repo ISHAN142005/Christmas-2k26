@@ -71,3 +71,14 @@ export function openWhatsAppShare({ text, url }) {
   const href = buildWhatsAppUrl(text || DEFAULT_SHARE_TEXT, url || getBaseShareUrl());
   window.open(href, '_blank', 'noopener,noreferrer');
 }
+
+export const copyToClipboard = copyTextToClipboard;
+export const shareViaWhatsApp = openWhatsAppShare;
+
+export async function shareNativeOrCopy({ title, text, url }) {
+  const res = await triggerNativeShare({ title, text, url });
+  if (res.shared) return 'shared';
+  if (res.cancelled) return 'cancelled';
+  const copied = await copyTextToClipboard(url || getBaseShareUrl());
+  return copied ? 'copied' : 'failed';
+}

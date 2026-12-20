@@ -254,12 +254,18 @@ export function createChristmasUniverse({
 
   let reducedMotion = quality.reducedMotion;
   let paused = false;
+  let userPaused = false;
+  let cinemaMode = true;
+  let ambientBackdropMode = false;
   let contextLost = false;
   let disposed = false;
   let rafId = null;
   let introTimeline = null;
   let explosionTimeline = null;
   let particleMagicActive = false;
+
+  // Hide floating click-only Easter egg clutter in pure Cinema Movie mode
+  easterEggs.group.visible = false;
 
   const clock = new THREE.Clock();
   let elapsed = 0;
@@ -758,6 +764,110 @@ export function createChristmasUniverse({
   });
 
   // =========================================================================
+  // CINEMA DIRECTOR STAGE CONTROLS (Used by all 8 Movie Scenes)
+  // =========================================================================
+  const directPos = new THREE.Vector3();
+  const directTarget = new THREE.Vector3();
+
+  function setCinemaMode(enabled) {
+    cinemaMode = Boolean(enabled);
+    easterEggs.group.visible = !cinemaMode;
+    interactions.setIntroActive(cinemaMode);
+  }
+
+  function setUserPaused(isPaused) {
+    userPaused = Boolean(isPaused);
+    if (!userPaused) {
+      clock.getDelta();
+    }
+  }
+
+  function setCameraDirect(pos, target, fov = 42) {
+    const isPortrait = window.innerHeight > window.innerWidth;
+    const adjustedFov = isPortrait ? Math.min(62, fov + 11) : fov;
+    directPos.set(pos.x, pos.y, pos.z);
+    directTarget.set(target.x, target.y, target.z);
+    interactions.setCameraPose(directPos, directTarget, adjustedFov);
+  }
+
+  function setStageLighting(cfg = {}) {
+    if (cfg.starsReveal !== undefined) skyAndStars.setStarsReveal(cfg.starsReveal);
+    if (cfg.skyReveal !== undefined) skyAndStars.setSkyReveal(cfg.skyReveal);
+    if (cfg.worldReveal !== undefined) environment.setReveal(cfg.worldReveal);
+    if (cfg.treeGlow !== undefined) {
+      environment.setTreeGlow(cfg.treeGlow);
+      snowfall.setWarmGlow(cfg.treeGlow);
+    }
+    if (cfg.starReveal !== undefined) {
+      environment.setStarReveal(cfg.starReveal);
+      tree.setStarReveal(cfg.starReveal);
+    }
+    if (cfg.snowReveal !== undefined) snowfall.setReveal(cfg.snowReveal);
+    if (cfg.treeReveal !== undefined) tree.setReveal(cfg.treeReveal);
+    if (cfg.lightsReveal !== undefined) tree.setLightsReveal(cfg.lightsReveal);
+    if (cfg.auroraReveal !== undefined) aurora.setReveal(cfg.auroraReveal);
+    if (cfg.motesReveal !== undefined) particles.setReveal(cfg.motesReveal);
+    if (cfg.explosion !== undefined) {
+      tree.setExplosion(cfg.explosion);
+      environment.setExplosion(cfg.explosion);
+    }
+    if (cfg.exposure !== undefined) renderer.toneMappingExposure = cfg.exposure;
+    if (cfg.keyLight !== undefined) warmKeyLight.intensity = cfg.keyLight;
+    if (cfg.moonLight !== undefined) moonLight.intensity = cfg.moonLight;
+    if (cfg.auroraRim !== undefined) auroraRimLight.intensity = cfg.auroraRim;
+  }
+
+  function setBackgroundAmbientMode(active) {
+    ambientBackdropMode = Boolean(active);
+    if (ambientBackdropMode) {
+      if (workshop.group.visible) exitNorthPoleWorkshop();
+      santa.stopCinemaFlight();
+      presents.setCinemaGiftState({ visible: false });
+      skyWriting.clear();
+      setCinemaMode(true);
+      setStageLighting({
+        starsReveal: 1.0,
+        skyReveal: 1.0,
+        worldReveal: 0.96,
+        snowReveal: 0.92,
+        treeReveal: 1.0,
+        lightsReveal: 0.92,
+        starReveal: 0.95,
+        auroraReveal: 0.88,
+        treeGlow: 0.95,
+        motesReveal: 0.85,
+        explosion: 0.0,
+        exposure: 0.96,
+        keyLight: 0.92,
+        moonLight: 0.94,
+        auroraRim: 0.55
+      });
+    }
+  }
+
+  function enterWorkshopStage() {
+    santa.stopCinemaFlight();
+    presents.setCinemaGiftState({ visible: false });
+    alpineWorldGroup.visible = false;
+    alpineLights.visible = false;
+    workshop.group.visible = true;
+    scene.fog = null;
+    scene.background = new THREE.Color('#140b08');
+    interactions.setSceneMode('workshop');
+    interactions.setIntroActive(true);
+  }
+
+  function exitWorkshopStage() {
+    workshop.group.visible = false;
+    alpineWorldGroup.visible = true;
+    alpineLights.visible = true;
+    scene.fog = alpineFog;
+    scene.background = new THREE.Color('#020510');
+    interactions.setSceneMode('universe');
+    interactions.setIntroActive(cinemaMode);
+  }
+
+  // =========================================================================
   // MAIN RENDER LOOP
   // =========================================================================
   function animate() {
@@ -765,15 +875,33 @@ export function createChristmasUniverse({
     rafId = window.requestAnimationFrame(animate);
     if (paused || contextLost) return;
 
-    const delta = Math.min(clock.getDelta(), 0.05);
-    elapsed += delta;
-    perfMonitor.record(delta);
+    const rawDelta = Math.min(clock.getDelta(), 0.05);
+    const delta = userPaused ? 0 : rawDelta;
+    if (!userPaused) {
+      elapsed += delta;
+      perfMonitor.record(rawDelta);
+    }
 
     const mode = interactions.getSceneMode();
 
+    if (ambientBackdropMode && mode !== 'workshop') {
+      const a = elapsed * (reducedMotion ? 0.025 : 0.075);
+      const isPortrait = window.innerHeight > window.innerWidth;
+      const dist = isPortrait ? 31.5 : 26.5;
+      setCameraDirect(
+        {
+          x: Math.sin(a) * dist * 0.42 + 2.5,
+          y: 7.4 + Math.sin(a * 0.7) * 0.8,
+          z: Math.cos(a * 0.4) * dist
+        },
+        { x: 0, y: 7.5, z: 0 },
+        43
+      );
+    }
+
     if (mode === 'workshop') {
       workshop.update(elapsed, delta, reducedMotion);
-      interactions.update(elapsed, delta, reducedMotion);
+      if (!cinemaMode) interactions.update(elapsed, delta, reducedMotion);
     } else {
       skyAndStars.update(elapsed, delta, reducedMotion);
       aurora.update(elapsed, delta, reducedMotion);
@@ -783,7 +911,7 @@ export function createChristmasUniverse({
       particles.update(elapsed, delta, reducedMotion);
       environment.update(elapsed, delta, tree.state.pulse, reducedMotion);
 
-      const allowAuto = introCompleted && mode === 'universe' && !particleMagicActive;
+      const allowAuto = !cinemaMode && introCompleted && mode === 'universe' && !particleMagicActive;
       santa.update(elapsed, delta, reducedMotion, allowAuto, {
         onStart: () => {
           aurora.triggerSurge(0.65);
@@ -801,8 +929,10 @@ export function createChristmasUniverse({
       presents.update(elapsed, reducedMotion);
       fireworks.update(delta, reducedMotion, allowAuto);
       skyWriting.update(elapsed, reducedMotion);
-      easterEggs.update(elapsed, reducedMotion);
-      interactions.update(elapsed, delta, reducedMotion);
+      if (!cinemaMode) {
+        easterEggs.update(elapsed, reducedMotion);
+        interactions.update(elapsed, delta, reducedMotion);
+      }
     }
 
     if (usePostprocessing && composer) {
@@ -880,6 +1010,13 @@ export function createChristmasUniverse({
     getSceneMode: () => interactions.getSceneMode(),
     setExploreMode: (enabled) => interactions.setExploreMode(enabled),
     isExploreMode: () => interactions.isExploreMode(),
+    setCinemaMode,
+    setUserPaused,
+    setCameraDirect,
+    setStageLighting,
+    setBackgroundAmbientMode,
+    enterWorkshopStage,
+    exitWorkshopStage,
     setReducedMotion: (val) => {
       reducedMotion = Boolean(val);
     },

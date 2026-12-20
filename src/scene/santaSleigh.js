@@ -662,8 +662,10 @@ export function createSantaArrivalSystem(quality) {
     true
   );
 
-  let mode = 'idle'; // 'idle' | 'arrival' | 'flight'
+  let mode = 'idle'; // 'idle' | 'arrival' | 'flight' | 'cinema'
   let arrivalProgress = 0;
+  let cinemaProgress = 0;
+  let waveEmphasis = 0;
   let arrivalTween = null;
   let activePathIndex = 0;
   let dropFired = false;
@@ -672,11 +674,22 @@ export function createSantaArrivalSystem(quality) {
   let flightProgress = 0;
   let autoFlybyTimer = 46.0; // Occasional magical surprise visit while exploring
 
+  // Sweeping cinema hero arc for Scene 4: enters from alpine ridge, sweeps close across valley, exits over mountains
+  const cinemaHeroPath = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-64, 27, -42),
+    new THREE.Vector3(-28, 20.5, -10),
+    new THREE.Vector3(-4, 17.8, 10),
+    new THREE.Vector3(18, 18.2, 8),
+    new THREE.Vector3(42, 22.5, -16),
+    new THREE.Vector3(74, 30, -48)
+  ]);
+
   const tmpPos = new THREE.Vector3();
   const tmpNext = new THREE.Vector3();
   const tmpRunnerWorld = new THREE.Vector3();
   const tmpForward = new THREE.Vector3();
   const tmpRight = new THREE.Vector3();
+  const tmpUp = new THREE.Vector3(0, 1, 0);
 
   function spawnTrailSparks(count = 4) {
     for (let k = 0; k < count; k++) {
@@ -776,8 +789,106 @@ export function createSantaArrivalSystem(quality) {
     }
   }
 
+  function startCinemaFlight() {
+    if (arrivalTween) {
+      arrivalTween.kill();
+      arrivalTween = null;
+    }
+    mode = 'cinema';
+    cinemaProgress = 0.04;
+    waveEmphasis = 0;
+    formation.visible = true;
+    positionAlongCurve(cinemaHeroPath, cinemaProgress, 0, 0.14);
+  }
+
+  function setCinemaFlightProgress(p) {
+    cinemaProgress = THREE.MathUtils.clamp(p, 0, 0.995);
+    if (mode === 'cinema') {
+      positionAlongCurve(cinemaHeroPath, cinemaProgress, cinemaProgress * 18.0, 0.14);
+      formation.updateMatrixWorld(true);
+    }
+  }
+
+  function setWaveEmphasis(val) {
+    waveEmphasis = THREE.MathUtils.clamp(val, 0, 1);
+  }
+
+  function stopCinemaFlight() {
+    if (mode === 'cinema') {
+      mode = 'idle';
+      waveEmphasis = 0;
+      formation.visible = false;
+    }
+  }
+
   function getFormationWorldPosition(target = new THREE.Vector3()) {
     return formation.getWorldPosition(target);
+  }
+
+  /**
+   * Computes 5 distinct cinematic camera angles locked smoothly to Santa's moving sleigh:
+   *  - 'wideAerial'    : Sweeping elevated establishing shot over the valley
+   *  - 'sideFollow'    : Thrilling side-tracking wingman shot alongside reindeer & sleigh
+   *  - 'rudolphCloseup': Intimate hero close-up of Rudolph's glowing red nose & antlers
+   *  - 'santaWave'     : Warm close-up of Santa Claus waving cheerfully at the viewer
+   *  - 'mountainExit'  : Grand wide mountain vista as Santa arcs away into the aurora
+   */
+  function getCinemaCameraPose(angleName, camPosOut, lookAtOut) {
+    formation.updateMatrixWorld(true);
+    formation.getWorldPosition(tmpPos);
+    tmpForward.set(0, 0, 1).applyQuaternion(formation.quaternion).normalize();
+    tmpRight.set(1, 0, 0).applyQuaternion(formation.quaternion).normalize();
+
+    if (angleName === 'wideAerial') {
+      camPosOut
+        .copy(tmpPos)
+        .addScaledVector(tmpForward, -14.5)
+        .addScaledVector(tmpRight, 13.5)
+        .addScaledVector(tmpUp, 6.2);
+      lookAtOut.copy(tmpPos).addScaledVector(tmpForward, 4.2).addScaledVector(tmpUp, 0.8);
+      return 46;
+    }
+    if (angleName === 'sideFollow') {
+      camPosOut
+        .copy(tmpPos)
+        .addScaledVector(tmpForward, 3.2)
+        .addScaledVector(tmpRight, 11.4)
+        .addScaledVector(tmpUp, 2.0);
+      lookAtOut.copy(tmpPos).addScaledVector(tmpForward, 4.4).addScaledVector(tmpUp, 1.1);
+      return 40;
+    }
+    if (angleName === 'rudolphCloseup') {
+      // Rudolph sits at local (0, 0.62, 10.4) * scale(0.86) => ~8.9 forward
+      const rudolphPos = new THREE.Vector3(0, 1.45, 10.6);
+      formation.localToWorld(rudolphPos);
+      camPosOut
+        .copy(rudolphPos)
+        .addScaledVector(tmpForward, 3.8)
+        .addScaledVector(tmpRight, 3.1)
+        .addScaledVector(tmpUp, 0.7);
+      lookAtOut.copy(rudolphPos).addScaledVector(tmpForward, -0.3);
+      return 36;
+    }
+    if (angleName === 'santaWave') {
+      // Santa's chest/head sits at local (0, 2.35, 0.15)
+      const santaPos = new THREE.Vector3(0, 2.25, 0.25);
+      formation.localToWorld(santaPos);
+      camPosOut
+        .copy(santaPos)
+        .addScaledVector(tmpForward, 3.8)
+        .addScaledVector(tmpRight, 3.2)
+        .addScaledVector(tmpUp, 0.85);
+      lookAtOut.copy(santaPos).addScaledVector(tmpUp, -0.1);
+      return 35;
+    }
+    // 'mountainExit'
+    camPosOut
+      .copy(tmpPos)
+      .addScaledVector(tmpForward, -18.5)
+      .addScaledVector(tmpRight, -8.5)
+      .addScaledVector(tmpUp, 4.2);
+    lookAtOut.copy(tmpPos).addScaledVector(tmpForward, 4.8).addScaledVector(tmpUp, 0.6);
+    return 48;
   }
 
   /**
@@ -808,6 +919,11 @@ export function createSantaArrivalSystem(quality) {
     startArrival,
     startFlightExperience,
     stopFlightExperience,
+    startCinemaFlight,
+    setCinemaFlightProgress,
+    setWaveEmphasis,
+    stopCinemaFlight,
+    getCinemaCameraPose,
     isActive: () => mode !== 'idle',
     isArrivalActive: () => mode === 'arrival',
     isFlightActive: () => mode === 'flight',
@@ -852,12 +968,16 @@ export function createSantaArrivalSystem(quality) {
       } else if (mode === 'flight') {
         flightProgress = (flightProgress + delta * (reducedMotion ? 0.035 : 0.06)) % 1.0;
         positionAlongCurve(flightLoopPath, flightProgress, t, 0.14);
+      } else if (mode === 'cinema') {
+        positionAlongCurve(cinemaHeroPath, cinemaProgress, t, 0.14);
       }
 
-      // Animate Santa's joyful waving arm & head nod
-      rightArm.rotation.z = Math.sin(t * 5.2) * 0.28;
-      rightArm.rotation.x = Math.cos(t * 2.6) * 0.14;
-      headPivot.rotation.y = Math.sin(t * 1.9) * 0.22;
+      // Animate Santa's joyful waving arm & head nod (enhanced during waving close-up!)
+      const waveAmp = 0.28 + waveEmphasis * 0.36;
+      const waveFreq = 5.2 + waveEmphasis * 2.2;
+      rightArm.rotation.z = Math.sin(t * waveFreq) * waveAmp - waveEmphasis * 0.25;
+      rightArm.rotation.x = Math.cos(t * 2.6) * 0.14 + waveEmphasis * 0.18;
+      headPivot.rotation.y = Math.sin(t * 1.9) * 0.22 + waveEmphasis * 0.38;
       headPivot.rotation.x = Math.sin(t * 2.4) * 0.06;
       sleighGroup.position.y = Math.sin(t * 3.1) * 0.09;
 
