@@ -2,9 +2,9 @@
  * Social Sharing Utilities: Clipboard copy, WhatsApp native URL, and Web Share API.
  */
 
-export const DEFAULT_SHARE_TITLE = 'CHRISTMAS 2K26 — Enter the Christmas Universe';
+export const DEFAULT_SHARE_TITLE = 'CHRISTMAS 2K26 — BEYOND THE ORDINARY.';
 export const DEFAULT_SHARE_TEXT =
-  'Step into a magical Christmas universe. Discover an interactive world of glowing stars, a spectacular particle Christmas tree and unforgettable Christmas wishes.';
+  'Step into an extraordinary cinematic Christmas universe — an alpine winter world of northern lights, a luminous emerald Christmas tree, and bespoke Christmas greetings.';
 
 export function getBaseShareUrl() {
   const url = new URL(window.location.href);

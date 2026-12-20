@@ -1,57 +1,81 @@
 import * as THREE from 'three';
 
 /**
- * Multi-layer Depth Snowfall rendered completely on the GPU.
- * 3 layers (foreground bokeh, mid-ground crisp flakes, distant fine winter mist)
- * with independent fall speeds, wind drift, and vertical wraparound.
+ * 4-Layer Cinematic Depth Snowfall rendered on the GPU:
+ * 0. Foreground soft lens-bokeh flakes passing close to the camera (stunning during Intro Journey)
+ * 1. Near-midground crystalline snowflakes catching warm golden light near the Hero Tree
+ * 2. Valley-wide drifting alpine snow
+ * 3. Distant fine high-altitude winter snow mist
  */
 export function createSnowfall(quality) {
   const group = new THREE.Group();
-  group.name = 'Snowfall';
+  group.name = 'CinematicSnowfall';
 
   const layers = [];
   const layerConfigs = [
-    // Foreground soft dreamy snowflakes
+    // 0. Foreground soft bokeh snowflakes (approach & hero depth)
     {
       count: quality.snowCounts[0],
       areaX: 46,
-      areaY: 34,
-      areaZ: 42,
-      minSize: 3.4,
-      maxSize: 6.2,
-      speedMin: 0.75,
-      speedMax: 1.45,
-      swayAmp: 0.85,
-      opacity: 0.62,
-      color: '#FFF8EA'
+      areaY: 32,
+      areaZ: 74,
+      zCenter: 22,
+      minSize: 5.5,
+      maxSize: 10.5,
+      speedMin: 0.9,
+      speedMax: 1.65,
+      swayAmp: 1.15,
+      opacity: 0.34,
+      softness: 1.35,
+      color: '#fff6e8'
     },
-    // Mid-ground crisp snowflakes
+    // 1. Mid-near crisp snowflakes
     {
       count: quality.snowCounts[1],
-      areaX: 68,
-      areaY: 42,
-      areaZ: 64,
-      minSize: 2.0,
-      maxSize: 3.8,
-      speedMin: 0.55,
-      speedMax: 1.15,
-      swayAmp: 0.65,
-      opacity: 0.76,
-      color: '#E7F6FF'
+      areaX: 64,
+      areaY: 40,
+      areaZ: 72,
+      zCenter: 8,
+      minSize: 2.3,
+      maxSize: 4.4,
+      speedMin: 0.65,
+      speedMax: 1.25,
+      swayAmp: 0.78,
+      opacity: 0.74,
+      softness: 1.9,
+      color: '#eef8ff'
     },
-    // Distant delicate snowfall mist
+    // 2. Valley-wide alpine snowfall
     {
       count: quality.snowCounts[2],
-      areaX: 98,
+      areaX: 112,
       areaY: 50,
-      areaZ: 92,
-      minSize: 1.1,
-      maxSize: 2.3,
-      speedMin: 0.35,
-      speedMax: 0.78,
+      areaZ: 108,
+      zCenter: -4,
+      minSize: 1.5,
+      maxSize: 3.0,
+      speedMin: 0.45,
+      speedMax: 0.95,
+      swayAmp: 0.6,
+      opacity: 0.64,
+      softness: 2.1,
+      color: '#d4eeff'
+    },
+    // 3. Distant drifting snow mist
+    {
+      count: quality.snowCounts[3],
+      areaX: 150,
+      areaY: 62,
+      areaZ: 140,
+      zCenter: -16,
+      minSize: 1.0,
+      maxSize: 2.1,
+      speedMin: 0.3,
+      speedMax: 0.68,
       swayAmp: 0.45,
-      opacity: 0.5,
-      color: '#8BDFFF'
+      opacity: 0.42,
+      softness: 2.2,
+      color: '#9ad6ff'
     }
   ];
 
@@ -64,7 +88,7 @@ export function createSnowfall(quality) {
     for (let i = 0; i < cfg.count; i++) {
       positions[i * 3] = (Math.random() - 0.5) * cfg.areaX;
       positions[i * 3 + 1] = Math.random() * cfg.areaY;
-      positions[i * 3 + 2] = (Math.random() - 0.5) * cfg.areaZ;
+      positions[i * 3 + 2] = (Math.random() - 0.5) * cfg.areaZ + cfg.zCenter;
 
       sizes[i] = cfg.minSize + Math.random() * (cfg.maxSize - cfg.minSize);
       speeds[i] = cfg.speedMin + Math.random() * (cfg.speedMax - cfg.speedMin);
@@ -86,7 +110,9 @@ export function createSnowfall(quality) {
         uHeight: { value: cfg.areaY },
         uSwayAmp: { value: cfg.swayAmp },
         uOpacity: { value: cfg.opacity },
+        uSoftness: { value: cfg.softness },
         uReveal: { value: 0.0 },
+        uWarmGlow: { value: 0.0 },
         uPixelRatio: { value: quality.pixelRatio },
         uColor: { value: new THREE.Color(cfg.color) }
       },
@@ -99,42 +125,51 @@ export function createSnowfall(quality) {
         uniform float uSwayAmp;
         uniform float uPixelRatio;
         varying float vAlpha;
+        varying float vTreeWarmth;
 
         void main() {
           vec3 p = position;
-          // Continuous falling wraparound
-          float y = mod(p.y - uTime * aSpeed, uHeight) - 1.5;
+          float y = mod(p.y - uTime * aSpeed, uHeight) - 0.5;
           p.y = y;
 
-          // Gentle swirling winter breeze
-          p.x += sin(uTime * 0.55 + aPhase + y * 0.22) * uSwayAmp;
-          p.z += cos(uTime * 0.42 + aPhase * 1.3 + y * 0.18) * uSwayAmp * 0.8;
+          // Swirling mountain breeze drift
+          p.x += sin(uTime * 0.52 + aPhase + y * 0.19) * uSwayAmp + sin(uTime * 0.22) * 0.7;
+          p.z += cos(uTime * 0.40 + aPhase * 1.3 + y * 0.16) * uSwayAmp * 0.8;
 
-          // Smooth fade in at top and out right at snowy ground
-          float fadeTop = 1.0 - smoothstep(uHeight - 6.0, uHeight - 1.5, y);
-          float fadeGround = smoothstep(-1.2, 1.4, y);
-          vAlpha = fadeTop * fadeGround;
+          float fadeTop = 1.0 - smoothstep(uHeight - 6.0, uHeight - 0.5, y);
+          float fadeGround = smoothstep(-0.4, 1.8, y);
+
+          // Snowflakes passing near the Hero Christmas Tree catch its warm golden illumination!
+          float distTree = length(p - vec3(0.0, 8.0, 0.0));
+          vTreeWarmth = exp(-distTree * distTree * 0.0065);
 
           vec4 mvPosition = modelViewMatrix * vec4(p, 1.0);
+          float nearFade = smoothstep(1.2, 4.2, -mvPosition.z);
+          vAlpha = fadeTop * fadeGround * nearFade;
+
           gl_Position = projectionMatrix * mvPosition;
-          gl_PointSize = aSize * uPixelRatio * (18.0 / max(-mvPosition.z, 1.2));
+          gl_PointSize = clamp(aSize * uPixelRatio * (19.0 / max(-mvPosition.z, 1.4)), 1.0, 42.0);
         }
       `,
       fragmentShader: /* glsl */ `
         uniform vec3 uColor;
         uniform float uOpacity;
+        uniform float uSoftness;
         uniform float uReveal;
+        uniform float uWarmGlow;
         varying float vAlpha;
+        varying float vTreeWarmth;
 
         void main() {
           vec2 uv = gl_PointCoord - vec2(0.5);
           float d = length(uv);
           if (d > 0.5) discard;
 
-          float soft = pow(1.0 - d * 2.0, 1.85);
-          float core = exp(-d * d * 20.0) * 0.55;
+          float soft = pow(1.0 - d * 2.0, uSoftness);
+          float core = exp(-d * d * 22.0) * 0.52;
+          vec3 col = mix(uColor, vec3(1.0, 0.86, 0.58), vTreeWarmth * uWarmGlow * 0.72);
           float alpha = (soft * 0.65 + core) * uOpacity * vAlpha * uReveal;
-          gl_FragColor = vec4(uColor, alpha);
+          gl_FragColor = vec4(col, alpha);
         }
       `
     });
@@ -150,6 +185,11 @@ export function createSnowfall(quality) {
     setReveal(value) {
       for (const layer of layers) {
         layer.mat.uniforms.uReveal.value = value;
+      }
+    },
+    setWarmGlow(value) {
+      for (const layer of layers) {
+        layer.mat.uniforms.uWarmGlow.value = value;
       }
     },
     setPixelRatio(pr) {

@@ -9,17 +9,24 @@ import {
 } from './sharing.js';
 
 /**
- * Orchestrates the Cinematic Intro UI, Poetic Christmas Message Overlay,
- * Click-Tree Wish Whisper, Share Popover, Toast Notifications,
- * and Desktop Custom Cursor + Luminous Trail.
+ * Orchestrates the 5-Scene Cinematic Intro UI, Poetic Wish Banners,
+ * Christmas Message Overlay, Share Popover, Toast Notifications,
+ * and Desktop Custom Cursor + Golden Sparkle Trail.
  */
 
+const INTRO_CHAPTER_LINES = {
+  unknown: 'In the stillness of a winter midnight…',
+  journey: 'Beyond the snowbound peaks, a quiet valley awakens…',
+  reveal: 'Where a single golden light waits across the frozen lake…',
+  'grand-reveal': 'Behold the magic of Christmas 2K26.'
+};
+
 const TREE_CLICK_WISHES = [
-  'May your Christmas 2K26 glow brighter than every star in the winter sky.',
-  'A moment of wonder, bottled in gold and snow — Merry Christmas 2K26.',
-  'Somewhere in this universe, a little extra magic just lit up for you.',
-  'Wishing you warmth, quiet joy, and unforgettable nights this Christmas.',
-  'Let the light of the season guide every dream into the new year.'
+  'May your Christmas 2K26 glow brighter than every star above the winter peaks.',
+  'A moment of alpine wonder, wrapped in emerald and gold — Merry Christmas 2K26.',
+  'Somewhere in this winter universe, a little extra magic just lit up for you.',
+  'Wishing you golden warmth, quiet joy, and unforgettable nights this season.',
+  'Let the light of the evergreen guide every dream into the coming year.'
 ];
 
 export function initInterface({
@@ -29,10 +36,12 @@ export function initInterface({
   onSoundTap
 }) {
   const introOverlay = document.getElementById('intro-overlay');
+  const introChapterText = document.getElementById('intro-chapter-text');
   const enterBtn = document.getElementById('intro-enter-btn');
   const skipBtn = document.getElementById('intro-skip-btn');
   const topHeader = document.getElementById('top-header');
   const controlDock = document.getElementById('control-dock');
+  const cameraBar = document.getElementById('camera-bar');
   const interactionHint = document.getElementById('interaction-hint');
 
   const messageModal = document.getElementById('message-modal');
@@ -59,7 +68,7 @@ export function initInterface({
     shareNativeBtn.hidden = true;
   }
 
-  function showToast(text, durationMs = 3200) {
+  function showToast(text, durationMs = 3400) {
     if (!toastEl || !toastText) return;
     toastText.textContent = text;
     toastEl.classList.add('is-visible');
@@ -75,22 +84,40 @@ export function initInterface({
     interactionHint?.classList.remove('is-visible');
   }
 
-  function showTreeClickWish() {
+  function showWishMessage(customText, durationMs = 4600) {
     hideInteractionHint();
     if (!treeWishBanner || !treeWishText) return;
-    treeWishText.textContent = TREE_CLICK_WISHES[wishIndex % TREE_CLICK_WISHES.length];
-    wishIndex += 1;
-
+    treeWishText.textContent = customText;
     treeWishBanner.classList.add('is-visible');
     if (wishTimeout) window.clearTimeout(wishTimeout);
     wishTimeout = window.setTimeout(() => {
       treeWishBanner.classList.remove('is-visible');
-    }, 4400);
+    }, durationMs);
+  }
+
+  function showTreeClickWish() {
+    const msg = TREE_CLICK_WISHES[wishIndex % TREE_CLICK_WISHES.length];
+    wishIndex += 1;
+    showWishMessage(msg, 4400);
   }
 
   function revealIntroStage(stage) {
     if (!introOverlay || introDismissed) return;
     introOverlay.dataset.stage = stage;
+
+    if (introChapterText) {
+      const line = INTRO_CHAPTER_LINES[stage];
+      if (line) {
+        introChapterText.classList.remove('is-shown');
+        window.setTimeout(() => {
+          if (introDismissed) return;
+          introChapterText.textContent = line;
+          introChapterText.classList.add('is-shown');
+        }, 180);
+      } else {
+        introChapterText.classList.remove('is-shown');
+      }
+    }
   }
 
   function dismissIntro(wasSkipped = false) {
@@ -101,17 +128,17 @@ export function initInterface({
 
     topHeader?.classList.add('is-visible');
     controlDock?.classList.add('is-visible');
+    cameraBar?.classList.add('is-visible');
 
     window.setTimeout(() => {
       if (!hintHidden) {
         interactionHint?.classList.add('is-visible');
       }
-    }, wasSkipped ? 700 : 1900);
+    }, wasSkipped ? 750 : 1800);
 
-    // Auto-fade hint gently after 8.5s so viewport remains uncluttered
     window.setTimeout(() => {
       hideInteractionHint();
-    }, 10500);
+    }, 11000);
   }
 
   enterBtn?.addEventListener('click', () => {
@@ -213,10 +240,10 @@ export function initInterface({
   });
 
   // =========================================================================
-  // LUXURY DESKTOP CUSTOM CURSOR + GLOWING SPARKLE TRAIL
+  // LUXURY DESKTOP CUSTOM CURSOR + GOLDEN SPARKLE TRAIL
   // =========================================================================
   let cursorCleanup = null;
-  let setTreeCursorHover = () => {};
+  let setSceneHover = () => {};
 
   if (device.isDesktop && !device.isTouch && !device.prefersReducedMotion) {
     const cursorRing = document.getElementById('custom-cursor-ring');
@@ -258,23 +285,21 @@ export function initInterface({
           cursorDot.classList.add('is-visible');
         }
 
-        // Spawn subtle golden dust trail sparks on smooth cursor glide
         const dist = Math.hypot(mouseX - lastSpawnX, mouseY - lastSpawnY);
-        if (dist > 14 && trailParticles.length < 36) {
+        if (dist > 14 && trailParticles.length < 34) {
           lastSpawnX = mouseX;
           lastSpawnY = mouseY;
           trailParticles.push({
             x: mouseX + (Math.random() - 0.5) * 4,
             y: mouseY + (Math.random() - 0.5) * 4,
             vx: (Math.random() - 0.5) * 0.45,
-            vy: 0.2 + Math.random() * 0.55,
+            vy: 0.2 + Math.random() * 0.5,
             life: 1.0,
-            size: 1.1 + Math.random() * 1.8,
-            gold: Math.random() > 0.3
+            size: 1.0 + Math.random() * 1.7,
+            gold: Math.random() > 0.25
           });
         }
 
-        // Expand ring over interactive elements
         const interactive = e.target?.closest?.('button, a, input, textarea, [role="button"]');
         cursorRing.classList.toggle('is-hover-ui', Boolean(interactive));
       };
@@ -293,8 +318,9 @@ export function initInterface({
       window.addEventListener('pointerdown', onDown, { passive: true });
       window.addEventListener('pointerup', onUp, { passive: true });
 
-      setTreeCursorHover = (hovering) => {
-        cursorRing.classList.toggle('is-hover-tree', hovering);
+      setSceneHover = (hoverType) => {
+        cursorRing.classList.toggle('is-hover-tree', hoverType === 'tree' || hoverType === 'village');
+        cursorRing.classList.toggle('is-hover-star', hoverType === 'star');
       };
 
       const renderCursor = () => {
@@ -321,8 +347,8 @@ export function initInterface({
             ctx.beginPath();
             ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
             ctx.fillStyle = p.gold
-              ? `rgba(255, 216, 138, ${p.life * 0.65})`
-              : `rgba(139, 223, 255, ${p.life * 0.55})`;
+              ? `rgba(242, 201, 120, ${p.life * 0.65})`
+              : `rgba(154, 216, 255, ${p.life * 0.55})`;
             ctx.fill();
           }
         } else {
@@ -345,6 +371,7 @@ export function initInterface({
 
   return {
     showToast,
+    showWishMessage,
     showTreeClickWish,
     hideInteractionHint,
     revealIntroStage,
@@ -355,7 +382,7 @@ export function initInterface({
     toggleSharePopover,
     closeSharePopover,
     isShareOpen,
-    setTreeCursorHover,
+    setSceneHover,
     dispose() {
       if (wishTimeout) clearTimeout(wishTimeout);
       if (toastTimeout) clearTimeout(toastTimeout);

@@ -1,7 +1,8 @@
 /**
- * Original Procedural Winter Ambient Soundscape & Interactive Crystalline SFX
- * Synthesized cleanly with Web Audio API — zero copyright issues, instant startup,
- * never autoplays without explicit user gesture.
+ * CHRISTMAS 2K26 — ULTIMATE PRO MAX
+ * Original Procedural Winter Ambient Soundscape & Interactive Cinematic SFX.
+ * Pure Web Audio API synthesis — zero copyright issues, never autoplays without user gesture,
+ * full volume & mute control, plus sleigh bells, fireworks, gift opening, and workshop ambience.
  */
 
 const PENTATONIC_WINTER_FREQS = [
@@ -18,9 +19,9 @@ const PENTATONIC_WINTER_FREQS = [
 const PAD_CHORD_FREQS = [
   146.83, // D3
   220.0,  // A3
-  277.18, // C#4 (maj7 shimmer)
-  329.63, // E4 (9th warmth)
-  369.99  // F#4 (major 3rd)
+  277.18, // C#4
+  329.63, // E4
+  369.99  // F#4
 ];
 
 export class ChristmasSoundscape {
@@ -29,11 +30,15 @@ export class ChristmasSoundscape {
     this.masterGain = null;
     this.ambientGain = null;
     this.sfxGain = null;
+    this.windGain = null;
+    this.hearthGain = null;
+    this.volume = 0.8;
     this.enabled = false;
     this.initialized = false;
     this.chimeTimer = null;
+    this.sleighBellTimer = null;
     this.padNodes = [];
-    this.windNode = null;
+    this.noiseNodes = [];
     this.disposed = false;
   }
 
@@ -49,14 +54,13 @@ export class ChristmasSoundscape {
       this.masterGain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
       this.masterGain.connect(this.ctx.destination);
 
-      // Gentle master warmth filter
       const masterFilter = this.ctx.createBiquadFilter();
       masterFilter.type = 'lowpass';
-      masterFilter.frequency.setValueAtTime(5200, this.ctx.currentTime);
+      masterFilter.frequency.setValueAtTime(5800, this.ctx.currentTime);
       masterFilter.Q.setValueAtTime(0.5, this.ctx.currentTime);
       masterFilter.connect(this.masterGain);
 
-      // Subtle algorithmic stereo delay for dreamy cathedral winter air
+      // Cathedral winter stereo delay reverb
       const delayL = this.ctx.createDelay(1.0);
       const delayR = this.ctx.createDelay(1.0);
       delayL.delayTime.value = 0.34;
@@ -87,12 +91,13 @@ export class ChristmasSoundscape {
       this.ambientGain.connect(this.reverbSend);
 
       this.sfxGain = this.ctx.createGain();
-      this.sfxGain.gain.value = 0.52;
+      this.sfxGain.gain.value = 0.56;
       this.sfxGain.connect(this.dryBus);
       this.sfxGain.connect(this.reverbSend);
 
       this._createWarmPad();
       this._createWinterWind();
+      this._createWorkshopHearth();
 
       this.initialized = true;
       return true;
@@ -109,7 +114,6 @@ export class ChristmasSoundscape {
     padFilter.Q.setValueAtTime(0.8, now);
     padFilter.connect(this.ambientGain);
 
-    // Slow breathing LFO on pad filter
     const lfo = this.ctx.createOscillator();
     const lfoGain = this.ctx.createGain();
     lfo.type = 'sine';
@@ -127,10 +131,8 @@ export class ChristmasSoundscape {
 
       oscA.type = idx === 0 ? 'sine' : 'triangle';
       oscB.type = 'sine';
-
       oscA.frequency.setValueAtTime(freq, now);
-      oscB.frequency.setValueAtTime(freq * 1.0035, now); // lush subtle chorus detune
-
+      oscB.frequency.setValueAtTime(freq * 1.0035, now);
       voiceGain.gain.setValueAtTime(idx === 0 ? 0.14 : 0.065, now);
 
       oscA.connect(voiceGain);
@@ -144,7 +146,6 @@ export class ChristmasSoundscape {
   }
 
   _createWinterWind() {
-    // Soft filtered pink-ish winter night breeze
     const bufferSize = this.ctx.sampleRate * 3;
     const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
     const data = buffer.getChannelData(0);
@@ -166,24 +167,64 @@ export class ChristmasSoundscape {
     filter.frequency.value = 420;
     filter.Q.value = 1.4;
 
-    const windGain = this.ctx.createGain();
-    windGain.gain.value = 0.14;
+    this.windGain = this.ctx.createGain();
+    this.windGain.gain.value = 0.14;
 
     noise.connect(filter);
-    filter.connect(windGain);
-    windGain.connect(this.ambientGain);
+    filter.connect(this.windGain);
+    this.windGain.connect(this.ambientGain);
     noise.start();
-    this.windNode = noise;
+    this.noiseNodes.push(noise);
+  }
+
+  _createWorkshopHearth() {
+    // Warm crackling fireplace ambience (kept muted until entering North Pole Workshop)
+    const bufferSize = this.ctx.sampleRate * 2;
+    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    let low = 0;
+    for (let i = 0; i < bufferSize; i++) {
+      const w = Math.random() * 2 - 1;
+      low = 0.98 * low + w * 0.04;
+      const crackle = Math.random() > 0.9992 ? (Math.random() * 2 - 1) * 0.55 : 0;
+      data[i] = low * 0.35 + crackle;
+    }
+
+    const src = this.ctx.createBufferSource();
+    src.buffer = buffer;
+    src.loop = true;
+
+    const lp = this.ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 1600;
+
+    this.hearthGain = this.ctx.createGain();
+    this.hearthGain.gain.value = 0.0001;
+
+    src.connect(lp);
+    lp.connect(this.hearthGain);
+    this.hearthGain.connect(this.dryBus);
+    src.start();
+    this.noiseNodes.push(src);
+  }
+
+  setWorkshopAmbience(active) {
+    if (!this.ctx || !this.hearthGain || !this.windGain) return;
+    const now = this.ctx.currentTime;
+    this.hearthGain.gain.cancelScheduledValues(now);
+    this.windGain.gain.cancelScheduledValues(now);
+    this.hearthGain.gain.linearRampToValueAtTime(active ? 0.28 : 0.0001, now + 0.8);
+    this.windGain.gain.linearRampToValueAtTime(active ? 0.03 : 0.14, now + 0.8);
   }
 
   _scheduleAmbientChime() {
     if (!this.enabled || this.disposed) return;
-    const delayMs = 2200 + Math.random() * 3400;
+    const delayMs = 2400 + Math.random() * 3600;
     this.chimeTimer = window.setTimeout(() => {
       if (this.enabled && !document.hidden) {
         const freq =
           PENTATONIC_WINTER_FREQS[Math.floor(Math.random() * PENTATONIC_WINTER_FREQS.length)];
-        this._playCelestaNote(freq, 0.055, 2.8);
+        this._playCelestaNote(freq, 0.052, 2.8);
       }
       this._scheduleAmbientChime();
     }, delayMs);
@@ -222,6 +263,19 @@ export class ChristmasSoundscape {
     harmonic.stop(start + duration + 0.05);
   }
 
+  setVolume(val) {
+    this.volume = Math.max(0, Math.min(1, Number(val)));
+    if (this.ctx && this.masterGain && this.enabled) {
+      const now = this.ctx.currentTime;
+      this.masterGain.gain.cancelScheduledValues(now);
+      this.masterGain.gain.linearRampToValueAtTime(Math.max(0.0001, this.volume * 0.92), now + 0.12);
+    }
+  }
+
+  getVolume() {
+    return this.volume;
+  }
+
   async toggle() {
     if (this.enabled) {
       this.disable();
@@ -242,7 +296,7 @@ export class ChristmasSoundscape {
     const now = this.ctx.currentTime;
     this.masterGain.gain.cancelScheduledValues(now);
     this.masterGain.gain.setValueAtTime(Math.max(this.masterGain.gain.value, 0.0001), now);
-    this.masterGain.gain.linearRampToValueAtTime(0.85, now + 0.9);
+    this.masterGain.gain.linearRampToValueAtTime(Math.max(0.0001, this.volume * 0.92), now + 0.85);
 
     this.playOpeningFlourish();
 
@@ -253,6 +307,7 @@ export class ChristmasSoundscape {
 
   disable() {
     this.enabled = false;
+    this.stopSleighBells();
     if (this.chimeTimer) {
       clearTimeout(this.chimeTimer);
       this.chimeTimer = null;
@@ -326,23 +381,150 @@ export class ChristmasSoundscape {
     this._playCelestaNote(1174.66, 0.045, 0.45, 0);
   }
 
+  playStarSupernova() {
+    if (!this.enabled || !this.ctx) return;
+    const notes = [587.33, 880.0, 1174.66, 1479.98, 1760.0, 2349.32];
+    notes.forEach((freq, i) => {
+      this._playCelestaNote(freq, 0.095, 3.2, i * 0.065);
+    });
+  }
+
+  playVillageBell() {
+    if (!this.enabled || !this.ctx) return;
+    const notes = [440.0, 587.33, 739.99, 880.0];
+    notes.forEach((freq, i) => {
+      this._playCelestaNote(freq, 0.085, 3.0, i * 0.16);
+    });
+  }
+
+  /**
+   * Distant shimmering Christmas sleigh bells burst (metallic high partials + gentle jingle).
+   */
+  _playSingleSleighJingle(volume = 0.06) {
+    if (!this.ctx || !this.enabled) return;
+    const now = this.ctx.currentTime;
+    const partials = [2637, 3136, 3951, 4698, 5274];
+    partials.forEach((freq, i) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq + (Math.random() - 0.5) * 35, now + i * 0.012);
+      gain.gain.setValueAtTime(0.0001, now + i * 0.012);
+      gain.gain.linearRampToValueAtTime(volume * (1 - i * 0.14), now + i * 0.012 + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.012 + 0.28);
+      osc.connect(gain);
+      gain.connect(this.sfxGain);
+      osc.start(now + i * 0.012);
+      osc.stop(now + i * 0.012 + 0.32);
+    });
+  }
+
+  startSleighBells(durationMs = 11000) {
+    if (!this.enabled || !this.ctx) return;
+    this.stopSleighBells();
+    this.playVillageBell();
+    let step = 0;
+    const pattern = [0.065, 0.04, 0.055, 0.035];
+    const startTime = performance.now();
+    const tick = () => {
+      if (!this.enabled || performance.now() - startTime > durationMs) {
+        this.stopSleighBells();
+        return;
+      }
+      this._playSingleSleighJingle(pattern[step % pattern.length]);
+      step += 1;
+      this.sleighBellTimer = window.setTimeout(tick, 240);
+    };
+    tick();
+  }
+
+  stopSleighBells() {
+    if (this.sleighBellTimer) {
+      clearTimeout(this.sleighBellTimer);
+      this.sleighBellTimer = null;
+    }
+  }
+
+  playGiftOpen() {
+    if (!this.enabled || !this.ctx) return;
+    const notes = [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98, 2093.0];
+    notes.forEach((freq, i) => {
+      this._playCelestaNote(freq, 0.095, 2.5, i * 0.06);
+    });
+  }
+
+  playWaxSeal() {
+    if (!this.enabled || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    // Soft warm seal thump + crystalline shimmer
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(190, now);
+    osc.frequency.exponentialRampToValueAtTime(68, now + 0.14);
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(0.14, now + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+    osc.connect(g);
+    g.connect(this.dryBus);
+    osc.start(now);
+    osc.stop(now + 0.25);
+
+    this._playCelestaNote(1174.66, 0.08, 1.8, 0.1);
+    this._playCelestaNote(1479.98, 0.08, 2.1, 0.22);
+  }
+
+  playFireworkBurst() {
+    if (!this.enabled || !this.ctx) return;
+    const now = this.ctx.currentTime;
+
+    // Soft muffled aerial boom
+    const boomOsc = this.ctx.createOscillator();
+    const boomGain = this.ctx.createGain();
+    boomOsc.type = 'sine';
+    boomOsc.frequency.setValueAtTime(115 + Math.random() * 25, now);
+    boomOsc.frequency.exponentialRampToValueAtTime(34, now + 0.45);
+    boomGain.gain.setValueAtTime(0.001, now);
+    boomGain.gain.linearRampToValueAtTime(0.16, now + 0.015);
+    boomGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
+    boomOsc.connect(boomGain);
+    boomGain.connect(this.dryBus);
+    boomOsc.start(now);
+    boomOsc.stop(now + 0.6);
+
+    // Filtered shimmering sparkle crackle
+    const len = Math.floor(this.ctx.sampleRate * 0.7);
+    const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+    const ch = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      const env = Math.pow(1 - i / len, 2.2);
+      ch[i] = (Math.random() * 2 - 1) * env * 0.28;
+    }
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+
+    const bp = this.ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(2400 + Math.random() * 1400, now);
+    bp.Q.value = 1.6;
+
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.22, now);
+    src.connect(bp);
+    bp.connect(g);
+    g.connect(this.sfxGain);
+    src.start(now);
+  }
+
   dispose() {
     this.disposed = true;
     this.disable();
     this.padNodes.forEach((node) => {
-      try {
-        node.stop();
-      } catch {
-        // Ignore already stopped nodes
-      }
+      try { node.stop(); } catch { /* ignore */ }
     });
-    if (this.windNode) {
-      try {
-        this.windNode.stop();
-      } catch {
-        // Ignore
-      }
-    }
+    this.noiseNodes.forEach((node) => {
+      try { node.stop(); } catch { /* ignore */ }
+    });
     if (this.ctx) {
       this.ctx.close().catch(() => {});
       this.ctx = null;

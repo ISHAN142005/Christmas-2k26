@@ -5,226 +5,58 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import gsap from 'gsap';
 
+import { createWinterEnvironmentMap } from './environmentMap.js';
 import { createStarfieldAndSky } from './stars.js';
 import { createAurora } from './aurora.js';
+import { createWinterEnvironment } from './environment.js';
 import { createSnowfall } from './snowfall.js';
 import { createShootingStars } from './shootingStars.js';
 import { createChristmasTree } from './christmasTree.js';
 import { createMagicalParticles } from './particles.js';
+import { createSantaArrivalSystem } from './santaSleigh.js';
+import { createPresentDeliverySystem } from './presentDelivery.js';
+import { createNorthPoleWorkshop } from './northPoleWorkshop.js';
+import { createFireworksSystem } from './fireworks.js';
+import { createSkyWritingSystem } from './skyWriting.js';
+import { createEasterEggsSystem } from './easterEggs.js';
 import { createInteractions } from './interactions.js';
 import { PerformanceMonitor, createVisibilityController } from '../utils/performance.js';
 
 /**
- * Softly Illuminated Reflective Snowy Ground with sparkling micro-crystals,
- * subtle rolling snow hills, and emerald/champagne reflection beneath the tree.
- */
-function createSnowyGround() {
-  const group = new THREE.Group();
-  group.name = 'SnowyGround';
-
-  const geo = new THREE.CircleGeometry(115, 96);
-  geo.rotateX(-Math.PI / 2);
-
-  // Subtle organic rolling winter terrain away from the central tree pedestal
-  const pos = geo.attributes.position;
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i);
-    const z = pos.getZ(i);
-    const dist = Math.hypot(x, z);
-    const flatMask = THREE.MathUtils.smoothstep(dist, 6.0, 26.0);
-    const hills =
-      (Math.sin(x * 0.08) * Math.cos(z * 0.07) * 1.4 +
-        Math.sin(x * 0.16 + z * 0.14) * 0.55) *
-      flatMask;
-    pos.setY(i, hills);
-  }
-  geo.computeVertexNormals();
-
-  const mat = new THREE.ShaderMaterial({
-    transparent: true,
-    depthWrite: true,
-    uniforms: {
-      uTime: { value: 0 },
-      uTreeGlow: { value: 0 },
-      uPulse: { value: 0 },
-      uBaseColor: { value: new THREE.Color('#071225') },
-      uFrostColor: { value: new THREE.Color('#13294B') },
-      uGoldGlow: { value: new THREE.Color('#FFD88A') },
-      uEmeraldGlow: { value: new THREE.Color('#00D89A') },
-      uIceGlow: { value: new THREE.Color('#8BDFFF') }
-    },
-    vertexShader: /* glsl */ `
-      varying vec3 vWorldPos;
-      varying float vDist;
-      void main() {
-        vec4 worldPos = modelMatrix * vec4(position, 1.0);
-        vWorldPos = worldPos.xyz;
-        vDist = length(worldPos.xz);
-        gl_Position = projectionMatrix * viewMatrix * worldPos;
-      }
-    `,
-    fragmentShader: /* glsl */ `
-      uniform float uTime;
-      uniform float uTreeGlow;
-      uniform float uPulse;
-      uniform vec3 uBaseColor;
-      uniform vec3 uFrostColor;
-      uniform vec3 uGoldGlow;
-      uniform vec3 uEmeraldGlow;
-      uniform vec3 uIceGlow;
-
-      varying vec3 vWorldPos;
-      varying float vDist;
-
-      float hash21(vec2 p) {
-        p = fract(p * vec2(234.34, 435.345));
-        p += dot(p, p + 34.23);
-        return fract(p.x * p.y);
-      }
-
-      void main() {
-        // Radial fade seamlessly into the midnight horizon fog
-        float edgeFade = 1.0 - smoothstep(42.0, 108.0, vDist);
-        if (edgeFade <= 0.002) discard;
-
-        // Soft undulating frost shading
-        float hillShade = clamp(vWorldPos.y * 0.25 + 0.5, 0.0, 1.0);
-        vec3 col = mix(uBaseColor, uFrostColor, hillShade * 0.55);
-
-        // Reflective pool of champagne-gold & emerald light cast onto snow beneath the tree
-        float centerFalloff = exp(-vDist * vDist * 0.016);
-        float midFalloff = exp(-vDist * vDist * 0.0034);
-        float shimmer = 0.92 + 0.08 * sin(uTime * 1.5 - vDist * 0.45);
-
-        vec3 reflection = uGoldGlow * centerFalloff * (0.2 + uPulse * 0.24)
-                        + uEmeraldGlow * midFalloff * (0.1 + uPulse * 0.09)
-                        + uIceGlow * midFalloff * 0.04;
-        col += reflection * uTreeGlow * shimmer;
-
-        // Crisp pinpoint crystalline snow sparkles (sub-cell circular mask)
-        vec2 scaledXZ = vWorldPos.xz * 6.5;
-        vec2 sparkleCell = floor(scaledXZ);
-        vec2 cellLocal = fract(scaledXZ) - 0.5;
-        float cellDot = smoothstep(0.18, 0.02, length(cellLocal));
-        float rand = hash21(sparkleCell);
-        float glint = step(0.978, rand) * cellDot * pow(0.5 + 0.5 * sin(uTime * 2.4 + rand * 90.0), 4.0);
-        float glintMask = 1.0 - smoothstep(4.0, 46.0, vDist);
-        col += vec3(0.95, 0.98, 1.0) * glint * glintMask * 0.72 * uTreeGlow;
-
-        gl_FragColor = vec4(col, edgeFade * 0.96);
-      }
-    `
-  });
-
-  const groundMesh = new THREE.Mesh(geo, mat);
-  groundMesh.position.y = -0.02;
-  group.add(groundMesh);
-
-  // Distant atmospheric light sources along the far winter horizon
-  const beaconCount = 18;
-  const bPos = new Float32Array(beaconCount * 3);
-  const bCol = new Float32Array(beaconCount * 3);
-  const bSize = new Float32Array(beaconCount);
-  const cGold = new THREE.Color('#FFD88A');
-  const cIce = new THREE.Color('#8BDFFF');
-  const cEmerald = new THREE.Color('#00D89A');
-
-  for (let i = 0; i < beaconCount; i++) {
-    const angle = (i / beaconCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.2;
-    const dist = 46 + Math.random() * 28;
-    bPos[i * 3] = Math.cos(angle) * dist;
-    bPos[i * 3 + 1] = 1.6 + Math.random() * 4.5;
-    bPos[i * 3 + 2] = Math.sin(angle) * dist;
-
-    const c = i % 3 === 0 ? cGold : i % 3 === 1 ? cIce : cEmerald;
-    bCol[i * 3] = c.r;
-    bCol[i * 3 + 1] = c.g;
-    bCol[i * 3 + 2] = c.b;
-    bSize[i] = 14.0 + Math.random() * 14.0;
-  }
-
-  const beaconGeo = new THREE.BufferGeometry();
-  beaconGeo.setAttribute('position', new THREE.BufferAttribute(bPos, 3));
-  beaconGeo.setAttribute('aColor', new THREE.BufferAttribute(bCol, 3));
-  beaconGeo.setAttribute('aSize', new THREE.BufferAttribute(bSize, 1));
-
-  const beaconMat = new THREE.ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    uniforms: {
-      uTime: { value: 0 },
-      uReveal: { value: 0 }
-    },
-    vertexShader: /* glsl */ `
-      attribute vec3 aColor;
-      attribute float aSize;
-      varying vec3 vColor;
-      void main() {
-        vColor = aColor;
-        vec4 mv = modelViewMatrix * vec4(position, 1.0);
-        gl_Position = projectionMatrix * mv;
-        gl_PointSize = aSize * (60.0 / max(-mv.z, 1.0));
-      }
-    `,
-    fragmentShader: /* glsl */ `
-      uniform float uTime;
-      uniform float uReveal;
-      varying vec3 vColor;
-      void main() {
-        vec2 uv = gl_PointCoord - vec2(0.5);
-        float d = length(uv);
-        if (d > 0.5) discard;
-        float glow = exp(-d * d * 10.0) * 0.45;
-        gl_FragColor = vec4(vColor, glow * uReveal * (0.85 + 0.15 * sin(uTime * 1.1)));
-      }
-    `
-  });
-
-  const beacons = new THREE.Points(beaconGeo, beaconMat);
-  group.add(beacons);
-
-  return {
-    group,
-    setTreeGlow(val) {
-      mat.uniforms.uTreeGlow.value = val;
-      beaconMat.uniforms.uReveal.value = val;
-    },
-    update(elapsed, pulse, reducedMotion) {
-      const t = reducedMotion ? elapsed * 0.25 : elapsed;
-      mat.uniforms.uTime.value = t;
-      mat.uniforms.uPulse.value = pulse;
-      beaconMat.uniforms.uTime.value = t;
-    },
-    dispose() {
-      geo.dispose();
-      mat.dispose();
-      beaconGeo.dispose();
-      beaconMat.dispose();
-    }
-  };
-}
-
-/**
- * Main Three.js Universe Orchestrator
+ * CHRISTMAS 2K26 — ULTIMATE PRO MAX: THE MAGICAL CHRISTMAS UNIVERSE
+ * Master Three.js Cinematic World Orchestrator.
  */
 export function createChristmasUniverse({
   container,
   quality,
   onTreeClick,
-  onTreeHoverChange,
+  onStarClick,
+  onVillageClick,
+  onSantaClick,
+  onSantaAutoArrival,
+  onPresentLanded,
+  onPresentOpened,
+  onGiantGiftReveal,
+  onEnvelopeClick,
+  onSnowGlobeClick,
+  onSpecialOrnamentClick,
+  onHiddenGiftClick,
+  onWorkshopStationClick,
+  onFireworkBurstSound,
+  onHoverChange,
   onIntroMilestone,
   onContextLost
 }) {
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#050817');
-  scene.fog = new THREE.FogExp2('#050817', 0.0112);
+  scene.background = new THREE.Color('#020510');
+  const alpineFog = new THREE.FogExp2('#040a1a', 0.0082);
+  scene.fog = alpineFog;
 
   const camera = new THREE.PerspectiveCamera(
-    44,
+    42,
     window.innerWidth / Math.max(window.innerHeight, 1),
-    0.1,
-    300
+    0.15,
+    340
   );
 
   const renderer = new THREE.WebGLRenderer({
@@ -236,34 +68,44 @@ export function createChristmasUniverse({
   let currentPixelRatio = quality.pixelRatio;
   renderer.setPixelRatio(currentPixelRatio);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.02;
+  renderer.toneMappingExposure = 1.0;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   renderer.domElement.className = 'webgl-canvas';
-  renderer.domElement.setAttribute('aria-label', 'Interactive 3D Christmas 2K26 Particle Tree Universe');
+  renderer.domElement.setAttribute(
+    'aria-label',
+    'Interactive 3D Christmas 2K26 Magical Christmas Universe'
+  );
   container.appendChild(renderer.domElement);
 
-  // Subtle ambient & rim lighting for ornaments and 3D golden star facets
-  const hemiLight = new THREE.HemisphereLight('#8BDFFF', '#09142B', 0.85);
-  scene.add(hemiLight);
+  const envMap = createWinterEnvironmentMap(renderer);
+  scene.environment = envMap.texture;
+  scene.environmentIntensity = 1.05;
 
-  const rimLight = new THREE.DirectionalLight('#FFD88A', 0.9);
-  rimLight.position.set(10, 18, 12);
-  scene.add(rimLight);
+  // =========================================================================
+  // CINEMATIC ALPINE LIGHTING RIG
+  // =========================================================================
+  const alpineLights = new THREE.Group();
+  const hemiLight = new THREE.HemisphereLight('#69a8f0', '#061020', 0.58);
+  const moonLight = new THREE.DirectionalLight('#8ebfff', 0.96);
+  moonLight.position.set(-22, 24, -48);
+  const warmKeyLight = new THREE.DirectionalLight('#ffcf7a', 0.96);
+  warmKeyLight.position.set(16, 17, 22);
+  const auroraRimLight = new THREE.DirectionalLight('#16dba0', 0.52);
+  auroraRimLight.position.set(12, 22, -24);
+  alpineLights.add(hemiLight, moonLight, warmKeyLight, auroraRimLight);
+  scene.add(alpineLights);
 
-  const coolRimLight = new THREE.DirectionalLight('#8BDFFF', 0.55);
-  coolRimLight.position.set(-14, 12, -10);
-  scene.add(coolRimLight);
-
-  // Postprocessing: Tuned UnrealBloomPass for radiant champagne & emerald luminescence
+  // =========================================================================
+  // POST-PROCESSING: CONTROLLED LUXURY BLOOM
+  // =========================================================================
   let composer = null;
   let bloomPass = null;
   let usePostprocessing = quality.bloomEnabled;
 
   if (usePostprocessing) {
     composer = new EffectComposer(renderer);
-    const renderPass = new RenderPass(scene, camera);
-    composer.addPass(renderPass);
+    composer.addPass(new RenderPass(scene, camera));
 
     bloomPass = new UnrealBloomPass(
       new THREE.Vector2(
@@ -275,54 +117,153 @@ export function createChristmasUniverse({
       quality.bloomThreshold
     );
     composer.addPass(bloomPass);
-
-    const outputPass = new OutputPass();
-    composer.addPass(outputPass);
+    composer.addPass(new OutputPass());
   }
 
-  // Build all 3D universe subsystems
+  // =========================================================================
+  // BUILD ALL 3D WORLD SUBSYSTEMS
+  // =========================================================================
+  const alpineWorldGroup = new THREE.Group();
+  alpineWorldGroup.name = 'AlpineUniverseRoot';
+  scene.add(alpineWorldGroup);
+
   const skyAndStars = createStarfieldAndSky(quality);
   const aurora = createAurora(quality);
-  const snowyGround = createSnowyGround();
+  const environment = createWinterEnvironment(quality);
   const snowfall = createSnowfall(quality);
   const shootingStars = createShootingStars();
   const tree = createChristmasTree(quality);
   const particles = createMagicalParticles(quality);
+  const santa = createSantaArrivalSystem(quality);
+  const presents = createPresentDeliverySystem(quality);
+  const fireworks = createFireworksSystem(quality, { onBurstSound: onFireworkBurstSound });
+  const skyWriting = createSkyWritingSystem(quality);
+  const easterEggs = createEasterEggsSystem();
 
-  scene.add(
+  alpineWorldGroup.add(
     skyAndStars.group,
     aurora.group,
-    snowyGround.group,
+    environment.group,
     snowfall.group,
     shootingStars.group,
     tree.group,
-    particles.group
+    particles.group,
+    santa.group,
+    presents.group,
+    fireworks.group,
+    skyWriting.group,
+    easterEggs.group
   );
+
+  // Separate cozy 3D interior world for Santa's North Pole Workshop
+  const workshop = createNorthPoleWorkshop();
+  scene.add(workshop.group);
+
+  let starClickCount = 0;
+  let introCompleted = false;
 
   const interactions = createInteractions({
     camera,
     renderer,
     tree,
+    environment,
     particles,
+    santa,
+    presents,
+    easterEggs,
+    workshop,
     onTreeClick,
-    onTreeHoverChange
+    onStarClick: (starWorldPos) => {
+      starClickCount += 1;
+      tree.triggerStarSupernova();
+      aurora.triggerSurge(1.0);
+      particles.triggerBurst(starWorldPos, 'supernova');
+      const isHiddenMiracle = starClickCount % 3 === 0;
+      if (isHiddenMiracle) {
+        shootingStars.triggerShower(6);
+        environment.triggerVillageGlow();
+        particles.triggerBurst(
+          new THREE.Vector3(
+            environment.villageCenters[0].x,
+            environment.villageCenters[0].y + 2.5,
+            environment.villageCenters[0].z
+          ),
+          'lanterns'
+        );
+      } else {
+        shootingStars.trigger(true);
+      }
+      if (onStarClick) onStarClick({ clickCount: starClickCount, isHiddenMiracle });
+    },
+    onVillageClick: (villagePos) => {
+      environment.triggerVillageGlow();
+      shootingStars.trigger(true);
+      particles.triggerBurst(
+        new THREE.Vector3(villagePos.x, villagePos.y + 2.5, villagePos.z),
+        'lanterns'
+      );
+      if (onVillageClick) onVillageClick();
+    },
+    onSantaClick: (pos) => {
+      particles.triggerBurst(pos, 'supernova');
+      aurora.triggerSurge(0.75);
+      if (onSantaClick) onSantaClick();
+    },
+    onDeliveryPresentClick: () => {
+      const variant = presents.openDeliveryPresent({
+        onOpened: (v, pos) => {
+          particles.triggerBurst(pos.clone().add(new THREE.Vector3(0, 1.0, 0)), 'supernova');
+          if (onPresentOpened) onPresentOpened(v);
+        }
+      });
+      if (variant) {
+        const pos = presents.getDeliveryPosition();
+        particles.triggerBurst(pos.clone().add(new THREE.Vector3(0, 1.1, 0)), 'spark');
+      }
+    },
+    onGiantGiftClick: () => {
+      presents.openGiantGift({
+        onReveal: () => {
+          particles.triggerBurst(new THREE.Vector3(0, 7.6, 11.2), 'supernova');
+          fireworks.triggerShow();
+          if (onGiantGiftReveal) onGiantGiftReveal();
+        }
+      });
+    },
+    onEnvelopeClick,
+    onSnowGlobeClick: (pos) => {
+      particles.triggerBurst(pos.clone().add(new THREE.Vector3(0, 1.2, 0)), 'spark');
+      aurora.triggerSurge(0.65);
+      if (onSnowGlobeClick) onSnowGlobeClick();
+    },
+    onSpecialOrnamentClick: (pos) => {
+      tree.triggerPulse(pos.y);
+      particles.triggerBurst(pos, 'supernova');
+      if (onSpecialOrnamentClick) onSpecialOrnamentClick();
+    },
+    onHiddenGiftClick: (pos) => {
+      particles.triggerBurst(pos.clone().add(new THREE.Vector3(0, 0.8, 0)), 'lanterns');
+      if (onHiddenGiftClick) onHiddenGiftClick();
+    },
+    onWorkshopStationClick: (station) => {
+      workshop.triggerStationFeedback(station);
+      if (onWorkshopStationClick) onWorkshopStationClick(station);
+    },
+    onHoverChange
   });
-  interactions.setIntroCamera();
 
-  // Animation & state variables
   let reducedMotion = quality.reducedMotion;
   let paused = false;
   let contextLost = false;
   let disposed = false;
   let rafId = null;
   let introTimeline = null;
-  let particleMagicTimeline = null;
+  let explosionTimeline = null;
   let particleMagicActive = false;
 
   const clock = new THREE.Clock();
   let elapsed = 0;
 
-  // Dynamic adaptive performance stabilizer
   const perfMonitor = new PerformanceMonitor({
     onDowngrade: (level) => {
       if (level === 1 && currentPixelRatio > 1.0) {
@@ -333,6 +274,10 @@ export function createChristmasUniverse({
         snowfall.setPixelRatio(currentPixelRatio);
         tree.setPixelRatio(currentPixelRatio);
         particles.setPixelRatio(currentPixelRatio);
+        environment.setPixelRatio(currentPixelRatio);
+        santa.setPixelRatio(currentPixelRatio);
+        fireworks.setPixelRatio(currentPixelRatio);
+        skyWriting.setPixelRatio(currentPixelRatio);
       } else if (level >= 2 && usePostprocessing) {
         usePostprocessing = false;
       }
@@ -340,51 +285,96 @@ export function createChristmasUniverse({
   });
 
   // =========================================================================
-  // CINEMATIC OPENING SEQUENCE
+  // 5-SCENE DIRECTED CINEMATIC OPENING SEQUENCE (PRESERVED!)
   // =========================================================================
   function playOpeningSequence() {
     if (introTimeline) introTimeline.kill();
 
-    const state = {
-      snowReveal: 0,
-      skyReveal: 0.25,
-      auroraReveal: 0.2,
-      assembly: 0,
-      starReveal: 0,
-      groundGlow: 0.12,
-      motesReveal: 0.15,
-      exposure: 0.92
+    const heroTarget = interactions.getShotConfig('hero');
+
+    const camProxy = {
+      px: -6.5,
+      py: 4.8,
+      pz: 56.0,
+      tx: 0.0,
+      ty: 13.5,
+      tz: -18.0,
+      fov: 48
     };
+
+    const envState = {
+      starsReveal: 0.04,
+      skyReveal: 0.04,
+      worldReveal: 0.06,
+      snowReveal: 0.0,
+      treeReveal: 1.0,
+      lightsReveal: 0.04,
+      starReveal: 0.0,
+      auroraReveal: 0.0,
+      treeGlow: 0.05,
+      motesReveal: 0.0,
+      exposure: 0.45,
+      keyLight: 0.2,
+      moonLight: 0.25
+    };
+
+    const posVec = new THREE.Vector3();
+    const lookVec = new THREE.Vector3();
 
     const applyState = () => {
-      snowfall.setReveal(state.snowReveal);
-      skyAndStars.setReveal(state.skyReveal);
-      aurora.setReveal(state.auroraReveal);
-      tree.setAssembly(state.assembly);
-      tree.setStarReveal(state.starReveal);
-      snowyGround.setTreeGlow(state.groundGlow);
-      particles.setReveal(state.motesReveal);
-      renderer.toneMappingExposure = state.exposure;
+      skyAndStars.setStarsReveal(envState.starsReveal);
+      skyAndStars.setSkyReveal(envState.skyReveal);
+      environment.setReveal(envState.worldReveal);
+      environment.setTreeGlow(envState.treeGlow);
+      environment.setStarReveal(envState.starReveal);
+      snowfall.setReveal(envState.snowReveal);
+      snowfall.setWarmGlow(envState.treeGlow);
+      tree.setReveal(envState.treeReveal);
+      tree.setLightsReveal(envState.lightsReveal);
+      tree.setStarReveal(envState.starReveal);
+      aurora.setReveal(envState.auroraReveal);
+      particles.setReveal(envState.motesReveal);
+
+      renderer.toneMappingExposure = envState.exposure;
+      warmKeyLight.intensity = envState.keyLight;
+      moonLight.intensity = envState.moonLight;
+
+      posVec.set(camProxy.px, camProxy.py, camProxy.pz);
+      lookVec.set(camProxy.tx, camProxy.ty, camProxy.tz);
+      interactions.setCameraPose(posVec, lookVec, camProxy.fov);
     };
 
+    interactions.setIntroActive(true);
     applyState();
+    if (onIntroMilestone) onIntroMilestone('unknown');
 
-    // Respect reduced motion: fast, serene reveal without rapid camera/orbit motion
     if (reducedMotion) {
-      gsap.to(state, {
-        snowReveal: 1,
-        skyReveal: 1,
-        auroraReveal: 1,
-        assembly: 1,
-        starReveal: 1,
-        groundGlow: 1,
-        motesReveal: 1,
-        exposure: 1.02,
-        duration: 1.4,
+      camProxy.px = heroTarget.position.x;
+      camProxy.py = heroTarget.position.y;
+      camProxy.pz = heroTarget.position.z;
+      camProxy.tx = heroTarget.target.x;
+      camProxy.ty = heroTarget.target.y;
+      camProxy.tz = heroTarget.target.z;
+      camProxy.fov = heroTarget.fov;
+
+      gsap.to(envState, {
+        starsReveal: 1.0,
+        skyReveal: 1.0,
+        worldReveal: 1.0,
+        snowReveal: 1.0,
+        lightsReveal: 1.0,
+        starReveal: 1.0,
+        auroraReveal: 1.0,
+        treeGlow: 1.0,
+        motesReveal: 1.0,
+        exposure: 1.0,
+        keyLight: 0.96,
+        moonLight: 0.96,
+        duration: 1.5,
         ease: 'power2.out',
         onUpdate: applyState,
         onComplete: () => {
-          if (onIntroMilestone) onIntroMilestone('ready');
+          if (onIntroMilestone) onIntroMilestone('title');
         }
       });
       return;
@@ -392,64 +382,138 @@ export function createChristmasUniverse({
 
     introTimeline = gsap.timeline({ onUpdate: applyState });
 
-    // Phase 1: Snowfall descends into the deep midnight sky
-    introTimeline.to(state, {
-      snowReveal: 1,
-      skyReveal: 0.65,
-      auroraReveal: 0.55,
-      duration: 1.4,
-      ease: 'power2.out'
-    });
-
-    // Phase 2: Thousands of particles orbit and assemble the tree from base -> crown
     introTimeline.to(
-      state,
+      envState,
       {
-        assembly: 1.0,
-        groundGlow: 0.85,
-        motesReveal: 0.85,
-        duration: 3.1,
-        ease: 'power2.inOut',
-        onStart: () => {
-          if (onIntroMilestone) onIntroMilestone('assembling');
-        }
+        starsReveal: 0.92,
+        skyReveal: 0.22,
+        worldReveal: 0.22,
+        snowReveal: 0.55,
+        moonLight: 0.55,
+        exposure: 0.68,
+        duration: 1.6,
+        ease: 'power2.out'
       },
-      0.75
+      0
     );
 
-    // Phase 3: Golden star ignites at the crown + cinematic lighting reveal
+    introTimeline.call(() => onIntroMilestone && onIntroMilestone('journey'), [], 1.5);
     introTimeline.to(
-      state,
+      camProxy,
       {
-        starReveal: 1.0,
+        px: 4.8,
+        py: 5.5,
+        pz: 37.5,
+        tx: 0.0,
+        ty: 7.0,
+        tz: -2.0,
+        fov: 46,
+        duration: 2.8,
+        ease: 'sine.inOut'
+      },
+      1.5
+    );
+    introTimeline.to(
+      envState,
+      {
+        skyReveal: 0.72,
+        worldReveal: 0.74,
+        snowReveal: 1.0,
+        moonLight: 1.1,
+        exposure: 0.9,
+        duration: 2.6,
+        ease: 'power2.inOut'
+      },
+      1.6
+    );
+
+    introTimeline.call(() => onIntroMilestone && onIntroMilestone('reveal'), [], 4.2);
+    introTimeline.to(
+      camProxy,
+      {
+        px: 9.8,
+        py: 6.2,
+        pz: 23.8,
+        tx: 0.0,
+        ty: 8.6,
+        tz: 0.0,
+        fov: 44,
+        duration: 2.3,
+        ease: 'sine.inOut'
+      },
+      4.25
+    );
+    introTimeline.to(
+      envState,
+      {
+        worldReveal: 0.94,
+        treeGlow: 0.65,
+        lightsReveal: 0.38,
+        motesReveal: 0.55,
+        keyLight: 0.85,
+        exposure: 0.98,
+        duration: 2.2,
+        ease: 'power2.inOut'
+      },
+      4.3
+    );
+
+    introTimeline.call(
+      () => {
+        if (onIntroMilestone) onIntroMilestone('grand-reveal');
+        tree.triggerPulse(1.0);
+        aurora.triggerSurge(0.75);
+        shootingStars.trigger(true);
+      },
+      [],
+      6.5
+    );
+    introTimeline.to(
+      camProxy,
+      {
+        px: heroTarget.position.x,
+        py: heroTarget.position.y,
+        pz: heroTarget.position.z,
+        tx: heroTarget.target.x,
+        ty: heroTarget.target.y,
+        tz: heroTarget.target.z,
+        fov: heroTarget.fov,
+        duration: 2.75,
+        ease: 'power2.inOut'
+      },
+      6.5
+    );
+    introTimeline.to(
+      envState,
+      {
+        starsReveal: 1.0,
         skyReveal: 1.0,
+        worldReveal: 1.0,
+        lightsReveal: 1.0,
+        starReveal: 1.0,
         auroraReveal: 1.0,
-        groundGlow: 1.0,
+        treeGlow: 1.0,
         motesReveal: 1.0,
-        exposure: 1.16,
-        duration: 1.15,
-        ease: 'power3.out',
-        onStart: () => {
-          tree.triggerPulse(13.4);
-          shootingStars.trigger(true);
-          if (onIntroMilestone) onIntroMilestone('star');
-        }
+        keyLight: 1.02,
+        moonLight: 0.98,
+        exposure: 1.08,
+        duration: 2.2,
+        ease: 'power3.out'
       },
-      3.55
+      6.55
     );
 
-    // Subtle settle of cinematic lighting bloom back to balanced luxury exposure
     introTimeline.to(
-      state,
+      envState,
       {
-        exposure: 1.02,
-        duration: 1.2,
+        exposure: 1.0,
+        duration: 1.1,
         ease: 'power2.inOut',
-        onComplete: () => {
-          if (onIntroMilestone) onIntroMilestone('ready');
+        onStart: () => {
+          if (onIntroMilestone) onIntroMilestone('title');
         }
       },
-      4.65
+      8.75
     );
   }
 
@@ -458,14 +522,22 @@ export function createChristmasUniverse({
       introTimeline.kill();
       introTimeline = null;
     }
-    snowfall.setReveal(1);
-    skyAndStars.setReveal(1);
-    aurora.setReveal(1);
-    tree.setAssembly(1);
-    tree.setStarReveal(1);
-    snowyGround.setTreeGlow(1);
-    particles.setReveal(1);
-    renderer.toneMappingExposure = 1.02;
+    introCompleted = true;
+    skyAndStars.setStarsReveal(1.0);
+    skyAndStars.setSkyReveal(1.0);
+    environment.setReveal(1.0);
+    environment.setTreeGlow(1.0);
+    environment.setStarReveal(1.0);
+    snowfall.setReveal(1.0);
+    snowfall.setWarmGlow(1.0);
+    tree.setReveal(1.0);
+    tree.setLightsReveal(1.0);
+    tree.setStarReveal(1.0);
+    aurora.setReveal(1.0);
+    particles.setReveal(1.0);
+    warmKeyLight.intensity = 0.96;
+    moonLight.intensity = 0.96;
+    renderer.toneMappingExposure = 1.0;
   }
 
   function enterUniverse(instant = false) {
@@ -474,55 +546,166 @@ export function createChristmasUniverse({
       interactions.setIntroActive(false);
       interactions.applyResponsiveFraming(true);
     } else {
-      interactions.animateToHero(1.85);
+      interactions.transitionToShot('hero', 1.45);
     }
   }
 
   // =========================================================================
-  // PARTICLE MAGIC MODE — Cosmic Cloud Expansion & Reassembly
+  // SCENE MODES: MAIN UNIVERSE / NORTH POLE WORKSHOP / REINDEER FLIGHT
   // =========================================================================
-  function triggerParticleMagic(onPhaseChange) {
-    if (particleMagicTimeline) {
-      particleMagicTimeline.kill();
-      particleMagicTimeline = null;
+  function enterNorthPoleWorkshop() {
+    completeIntroImmediately();
+    santa.stopFlightExperience();
+    presents.hideGiantGift();
+    alpineWorldGroup.visible = false;
+    alpineLights.visible = false;
+    workshop.group.visible = true;
+    scene.fog = null;
+    scene.background = new THREE.Color('#140b08');
+    interactions.setSceneMode('workshop');
+  }
+
+  function exitNorthPoleWorkshop() {
+    workshop.group.visible = false;
+    alpineWorldGroup.visible = true;
+    alpineLights.visible = true;
+    scene.fog = alpineFog;
+    scene.background = new THREE.Color('#020510');
+    interactions.setSceneMode('universe');
+  }
+
+  function enterReindeerFlight() {
+    completeIntroImmediately();
+    if (workshop.group.visible) exitNorthPoleWorkshop();
+    presents.hideGiantGift();
+    aurora.triggerSurge(0.95);
+    santa.startFlightExperience();
+    interactions.setSceneMode('flight');
+  }
+
+  function exitReindeerFlight() {
+    santa.stopFlightExperience();
+    interactions.setSceneMode('universe');
+  }
+
+  function triggerSantaArrival({ dropPresent = true } = {}) {
+    completeIntroImmediately();
+    if (workshop.group.visible) exitNorthPoleWorkshop();
+    if (santa.isFlightActive()) santa.stopFlightExperience();
+    if (interactions.getSceneMode() !== 'universe') {
+      interactions.setSceneMode('universe');
     }
 
-    const obj = { disperse: tree.state.disperse };
-    particleMagicActive = true;
-    if (onPhaseChange) onPhaseChange('expanding');
+    aurora.triggerSurge(0.75);
+    santa.startArrival({
+      onDropPresent: (dropPos) => {
+        if (!dropPresent) return;
+        presents.dropPresentFrom(dropPos, {
+          onLanded: (landPos, variant) => {
+            particles.triggerBurst(landPos, 'spark');
+            if (onPresentLanded) onPresentLanded(variant);
+          }
+        });
+      }
+    });
+  }
 
-    particleMagicTimeline = gsap.timeline({
+  function showGiantGiftAttraction() {
+    completeIntroImmediately();
+    if (workshop.group.visible) exitNorthPoleWorkshop();
+    if (santa.isFlightActive()) exitReindeerFlight();
+    presents.showGiantGift();
+    interactions.transitionToShot('giantGift', 1.35);
+  }
+
+  function hideGiantGiftAttraction() {
+    presents.hideGiantGift();
+    if (interactions.getSceneMode() === 'universe') {
+      interactions.transitionToShot('hero', 1.25);
+    }
+  }
+
+  function showSkyMessage(text) {
+    completeIntroImmediately();
+    if (workshop.group.visible) exitNorthPoleWorkshop();
+    if (santa.isFlightActive()) exitReindeerFlight();
+    interactions.transitionToShot('sky', 1.35);
+    skyWriting.showMessage(text, { holdSeconds: 5.5, reducedMotion });
+  }
+
+  function triggerFireworksShow() {
+    completeIntroImmediately();
+    if (workshop.group.visible) exitNorthPoleWorkshop();
+    if (santa.isFlightActive()) exitReindeerFlight();
+    aurora.triggerSurge(0.8);
+    fireworks.triggerShow();
+  }
+
+  // =========================================================================
+  // "THE CHRISTMAS EXPLOSION" (PRESERVED!)
+  // =========================================================================
+  function triggerParticleMagic(onPhaseChange) {
+    if (workshop.group.visible) exitNorthPoleWorkshop();
+    if (santa.isFlightActive()) exitReindeerFlight();
+
+    if (explosionTimeline) {
+      explosionTimeline.kill();
+      explosionTimeline = null;
+    }
+
+    const obj = {
+      explosion: tree.state.explosion,
+      exposure: renderer.toneMappingExposure
+    };
+    particleMagicActive = true;
+    if (onPhaseChange) onPhaseChange('igniting');
+
+    tree.triggerPulse(1.0);
+    aurora.triggerSurge(0.85);
+
+    explosionTimeline = gsap.timeline({
       onUpdate: () => {
-        tree.setDisperse(obj.disperse);
+        tree.setExplosion(obj.explosion);
+        environment.setExplosion(obj.explosion);
+        renderer.toneMappingExposure = obj.exposure;
       },
       onComplete: () => {
         particleMagicActive = false;
-        particleMagicTimeline = null;
-        tree.triggerPulse(6.5);
+        explosionTimeline = null;
+        tree.triggerPulse(1.5);
+        particles.triggerBurst(new THREE.Vector3(0, 8.2, 0), 'supernova');
         if (onPhaseChange) onPhaseChange('assembled');
       }
     });
 
-    // Smoothly expand into a breathtaking swirling cosmic nebula cloud
-    particleMagicTimeline.to(obj, {
-      disperse: 1.0,
-      duration: reducedMotion ? 1.0 : 2.35,
-      ease: 'power2.inOut'
+    explosionTimeline.to(obj, {
+      explosion: 0.08,
+      exposure: 1.14,
+      duration: reducedMotion ? 0.4 : 0.65,
+      ease: 'power2.in'
     });
-
-    // Hold briefly so visitor can soak in the floating star-cloud
-    particleMagicTimeline.to(obj, {
-      disperse: 1.0,
-      duration: reducedMotion ? 1.2 : 2.2,
+    explosionTimeline.to(obj, {
+      explosion: 1.0,
+      exposure: 1.06,
+      duration: reducedMotion ? 1.4 : 2.35,
+      ease: 'power2.inOut',
       onStart: () => {
-        if (onPhaseChange) onPhaseChange('floating');
+        if (onPhaseChange) onPhaseChange('expanding');
+        shootingStars.trigger(true);
       }
     });
-
-    // Magnetically reassemble back into the radiant Christmas tree
-    particleMagicTimeline.to(obj, {
-      disperse: 0.0,
-      duration: reducedMotion ? 1.0 : 2.55,
+    explosionTimeline.to(obj, {
+      explosion: 1.0,
+      exposure: 1.04,
+      duration: reducedMotion ? 1.9 : 2.6,
+      onStart: () => {
+        if (onPhaseChange) onPhaseChange('cosmic');
+      }
+    });
+    explosionTimeline.to(obj, {
+      explosion: 0.0,
+      exposure: 1.0,
+      duration: reducedMotion ? 1.5 : 2.65,
       ease: 'power3.inOut',
       onStart: () => {
         if (onPhaseChange) onPhaseChange('reassembling');
@@ -539,9 +722,7 @@ export function createChristmasUniverse({
     const height = Math.max(window.innerHeight, 1);
 
     renderer.setSize(width, height);
-    if (composer) {
-      composer.setSize(width, height);
-    }
+    if (composer) composer.setSize(width, height);
     if (bloomPass) {
       bloomPass.resolution.set(
         Math.floor(width * quality.bloomResolutionScale),
@@ -552,6 +733,9 @@ export function createChristmasUniverse({
   }
 
   window.addEventListener('resize', handleResize);
+  const resizeObserver =
+    typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => handleResize()) : null;
+  if (resizeObserver && container) resizeObserver.observe(container);
 
   const handleContextLost = (event) => {
     event.preventDefault();
@@ -570,9 +754,7 @@ export function createChristmasUniverse({
 
   const stopVisibility = createVisibilityController((visible) => {
     paused = !visible;
-    if (visible) {
-      clock.getDelta(); // flush huge tab-away delta
-    }
+    if (visible) clock.getDelta();
   });
 
   // =========================================================================
@@ -581,21 +763,47 @@ export function createChristmasUniverse({
   function animate() {
     if (disposed) return;
     rafId = window.requestAnimationFrame(animate);
-
     if (paused || contextLost) return;
 
     const delta = Math.min(clock.getDelta(), 0.05);
     elapsed += delta;
     perfMonitor.record(delta);
 
-    skyAndStars.update(elapsed, delta, reducedMotion);
-    aurora.update(elapsed, reducedMotion);
-    snowfall.update(elapsed, reducedMotion);
-    shootingStars.update(delta, reducedMotion);
-    tree.update(elapsed, delta, reducedMotion);
-    particles.update(elapsed, delta, reducedMotion);
-    snowyGround.update(elapsed, tree.state.pulse, reducedMotion);
-    interactions.update(delta, reducedMotion);
+    const mode = interactions.getSceneMode();
+
+    if (mode === 'workshop') {
+      workshop.update(elapsed, delta, reducedMotion);
+      interactions.update(elapsed, delta, reducedMotion);
+    } else {
+      skyAndStars.update(elapsed, delta, reducedMotion);
+      aurora.update(elapsed, delta, reducedMotion);
+      snowfall.update(elapsed, reducedMotion);
+      shootingStars.update(delta, reducedMotion);
+      tree.update(elapsed, delta, reducedMotion);
+      particles.update(elapsed, delta, reducedMotion);
+      environment.update(elapsed, delta, tree.state.pulse, reducedMotion);
+
+      const allowAuto = introCompleted && mode === 'universe' && !particleMagicActive;
+      santa.update(elapsed, delta, reducedMotion, allowAuto, {
+        onStart: () => {
+          aurora.triggerSurge(0.65);
+          if (onSantaAutoArrival) onSantaAutoArrival();
+        },
+        onDropPresent: (dropPos) => {
+          presents.dropPresentFrom(dropPos, {
+            onLanded: (landPos, variant) => {
+              particles.triggerBurst(landPos, 'spark');
+              if (onPresentLanded) onPresentLanded(variant);
+            }
+          });
+        }
+      });
+      presents.update(elapsed, reducedMotion);
+      fireworks.update(delta, reducedMotion, allowAuto);
+      skyWriting.update(elapsed, reducedMotion);
+      easterEggs.update(elapsed, reducedMotion);
+      interactions.update(elapsed, delta, reducedMotion);
+    }
 
     if (usePostprocessing && composer) {
       composer.render();
@@ -611,20 +819,65 @@ export function createChristmasUniverse({
     camera,
     renderer,
     tree,
+    environment,
     particles,
     shootingStars,
+    aurora,
+    santa,
+    presents,
+    workshop,
+    fireworks,
+    skyWriting,
+    easterEggs,
     interactions,
     playOpeningSequence,
     enterUniverse,
     completeIntroImmediately,
+    enterNorthPoleWorkshop,
+    exitNorthPoleWorkshop,
+    enterReindeerFlight,
+    exitReindeerFlight,
+    triggerSantaArrival,
+    dropPresentNow: () => {
+      presents.dropPresentFrom(new THREE.Vector3(5.0, 19.0, 6.2), {
+        onLanded: (landPos, variant) => {
+          particles.triggerBurst(landPos, 'spark');
+          if (onPresentLanded) onPresentLanded(variant);
+        }
+      });
+    },
+    openLandedPresent: () => {
+      return presents.openDeliveryPresent({
+        onOpened: (v, pos) => {
+          particles.triggerBurst(pos.clone().add(new THREE.Vector3(0, 1.0, 0)), 'supernova');
+          if (onPresentOpened) onPresentOpened(v);
+        }
+      });
+    },
+    showGiantGiftAttraction,
+    hideGiantGiftAttraction,
+    openGiantGiftNow: () => {
+      presents.openGiantGift({
+        onReveal: () => {
+          particles.triggerBurst(new THREE.Vector3(0, 7.6, 11.2), 'supernova');
+          fireworks.triggerShow();
+          if (onGiantGiftReveal) onGiantGiftReveal();
+        }
+      });
+    },
+    showSkyMessage,
+    triggerFireworksShow,
     triggerParticleMagic,
     isParticleMagicActive: () => particleMagicActive,
     triggerShootingStar: () => shootingStars.trigger(true),
     triggerTreeCelebration: (point) => {
-      const target = point || new THREE.Vector3(0, 6.8, 1.5);
+      const target = point || new THREE.Vector3(0, 7.6, 1.8);
       tree.triggerPulse(target.y);
-      particles.triggerBurst(target);
+      particles.triggerBurst(target, 'spark');
     },
+    setCameraShot: (shotName) => interactions.transitionToShot(shotName, 1.65),
+    getCameraShot: () => interactions.getCurrentShot(),
+    getSceneMode: () => interactions.getSceneMode(),
     setExploreMode: (enabled) => interactions.setExploreMode(enabled),
     isExploreMode: () => interactions.isExploreMode(),
     setReducedMotion: (val) => {
@@ -634,21 +887,29 @@ export function createChristmasUniverse({
       disposed = true;
       if (rafId) window.cancelAnimationFrame(rafId);
       if (introTimeline) introTimeline.kill();
-      if (particleMagicTimeline) particleMagicTimeline.kill();
+      if (explosionTimeline) explosionTimeline.kill();
 
       stopVisibility();
       window.removeEventListener('resize', handleResize);
+      if (resizeObserver) resizeObserver.disconnect();
       renderer.domElement.removeEventListener('webglcontextlost', handleContextLost);
       renderer.domElement.removeEventListener('webglcontextrestored', handleContextRestored);
 
       interactions.dispose();
       skyAndStars.dispose();
       aurora.dispose();
-      snowyGround.dispose();
+      environment.dispose();
       snowfall.dispose();
       shootingStars.dispose();
       tree.dispose();
       particles.dispose();
+      santa.dispose();
+      presents.dispose();
+      workshop.dispose();
+      fireworks.dispose();
+      skyWriting.dispose();
+      easterEggs.dispose();
+      envMap.dispose();
 
       if (composer) composer.dispose();
       renderer.dispose();

@@ -5,6 +5,7 @@ import {
   canUseNativeShare,
   getBaseShareUrl
 } from './sharing.js';
+import { exportGreetingCardPng } from './cardExporter.js';
 
 /**
  * Personalized Christmas Greeting — "CREATE YOUR CHRISTMAS MAGIC"
@@ -125,6 +126,7 @@ export function initGreetingFeature({
   const previewSender = document.getElementById('card-preview-sender');
   const previewCard = document.getElementById('greeting-card-preview');
 
+  const downloadBtn = document.getElementById('greeting-download-btn');
   const copyBtn = document.getElementById('greeting-copy-link');
   const whatsappBtn = document.getElementById('greeting-share-wa');
   const nativeBtn = document.getElementById('greeting-share-native');
@@ -275,6 +277,19 @@ export function initGreetingFeature({
     currentGeneratedUrl = buildGreetingShareUrl(currentGreeting);
     return { greeting: currentGreeting, url: currentGeneratedUrl };
   }
+
+  downloadBtn?.addEventListener('click', () => {
+    if (onSoundTap) onSoundTap();
+    const sender = sanitizeInput(senderInput.value, LIMITS.sender) || 'Your Name';
+    const recipient = sanitizeInput(recipientInput.value, LIMITS.recipient) || 'Friend';
+    const message =
+      sanitizeInput(messageInput.value, LIMITS.message) ||
+      'May your Christmas 2K26 glow with starlight, timeless warmth, and unforgettable moments of joy.';
+    const ok = exportGreetingCardPng({ sender, recipient, message });
+    if (onToast) {
+      onToast(ok ? 'Luxury greeting card PNG downloaded.' : 'Could not export card image.');
+    }
+  });
 
   copyBtn?.addEventListener('click', async () => {
     if (onSoundTap) onSoundTap();

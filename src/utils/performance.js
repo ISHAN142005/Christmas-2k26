@@ -1,78 +1,99 @@
 /**
  * Adaptive performance profiles, FPS stabilizer, and visibility management.
+ * Tuned for luxury visual fidelity on desktop and crisp smooth performance on mobile.
  */
 
 const QUALITY_PRESETS = {
   ultra: {
     name: 'ultra',
     maxDpr: 2,
-    treeParticles: 20000,
-    ribbonParticles: 3400,
-    sparkleStars: 750,
-    ornamentCount: 210,
-    starCount: 5500,
-    snowCounts: [900, 1400, 1800],
-    ambientMotes: 420,
-    burstParticles: 320,
+    boughCount: 760,
+    ornamentCount: 340,
+    crystalCount: 120,
+    fairyLightCount: 2800,
+    ribbonSparkles: 1600,
+    explosionParticles: 16000,
+    forestCount: 520,
+    villageHouses: 22,
+    starCount: 6000,
+    snowCounts: [480, 1200, 1700, 1600],
+    ambientMotes: 380,
+    burstParticles: 340,
+    terrainSegments: 140,
     bloomEnabled: true,
     bloomResolutionScale: 0.75,
-    bloomStrength: 0.42,
-    bloomRadius: 0.42,
-    bloomThreshold: 0.62,
-    auroraLayers: 3
+    bloomStrength: 0.28,
+    bloomRadius: 0.32,
+    bloomThreshold: 0.82,
+    auroraLayers: 4
   },
   high: {
     name: 'high',
     maxDpr: 1.75,
-    treeParticles: 15500,
-    ribbonParticles: 2600,
-    sparkleStars: 580,
-    ornamentCount: 170,
-    starCount: 4400,
-    snowCounts: [700, 1100, 1400],
-    ambientMotes: 320,
-    burstParticles: 260,
+    boughCount: 620,
+    ornamentCount: 280,
+    crystalCount: 96,
+    fairyLightCount: 2200,
+    ribbonSparkles: 1200,
+    explosionParticles: 12500,
+    forestCount: 400,
+    villageHouses: 18,
+    starCount: 4600,
+    snowCounts: [360, 950, 1300, 1200],
+    ambientMotes: 300,
+    burstParticles: 280,
+    terrainSegments: 112,
     bloomEnabled: true,
     bloomResolutionScale: 0.65,
-    bloomStrength: 0.4,
-    bloomRadius: 0.4,
-    bloomThreshold: 0.62,
+    bloomStrength: 0.26,
+    bloomRadius: 0.3,
+    bloomThreshold: 0.84,
     auroraLayers: 3
   },
   medium: {
     name: 'medium',
     maxDpr: 1.5,
-    treeParticles: 10500,
-    ribbonParticles: 1800,
-    sparkleStars: 400,
-    ornamentCount: 120,
-    starCount: 3000,
-    snowCounts: [450, 750, 950],
-    ambientMotes: 210,
-    burstParticles: 200,
+    boughCount: 440,
+    ornamentCount: 190,
+    crystalCount: 68,
+    fairyLightCount: 1500,
+    ribbonSparkles: 850,
+    explosionParticles: 8200,
+    forestCount: 260,
+    villageHouses: 14,
+    starCount: 3200,
+    snowCounts: [220, 620, 880, 820],
+    ambientMotes: 200,
+    burstParticles: 210,
+    terrainSegments: 88,
     bloomEnabled: true,
     bloomResolutionScale: 0.5,
-    bloomStrength: 0.36,
-    bloomRadius: 0.38,
-    bloomThreshold: 0.64,
-    auroraLayers: 2
+    bloomStrength: 0.24,
+    bloomRadius: 0.28,
+    bloomThreshold: 0.85,
+    auroraLayers: 3
   },
   low: {
     name: 'low',
     maxDpr: 1.25,
-    treeParticles: 6500,
-    ribbonParticles: 1200,
-    sparkleStars: 260,
-    ornamentCount: 80,
-    starCount: 2000,
-    snowCounts: [280, 480, 620],
+    boughCount: 310,
+    ornamentCount: 130,
+    crystalCount: 44,
+    fairyLightCount: 950,
+    ribbonSparkles: 550,
+    explosionParticles: 5200,
+    forestCount: 170,
+    villageHouses: 10,
+    starCount: 2200,
+    snowCounts: [140, 380, 560, 520],
     ambientMotes: 140,
-    burstParticles: 140,
+    burstParticles: 150,
+    terrainSegments: 64,
     bloomEnabled: false,
     bloomResolutionScale: 0.4,
-    bloomStrength: 0.5,
-    bloomRadius: 0.45,
-    bloomThreshold: 0.3,
+    bloomStrength: 0.25,
+    bloomRadius: 0.3,
+    bloomThreshold: 0.78,
     auroraLayers: 2
   }
 };
@@ -88,7 +109,7 @@ export function getQualitySettings(device) {
 
 /**
  * Lightweight frame-time monitor that gently scales pixel ratio down
- * if sustained frame times exceed 36ms (~28 FPS).
+ * if sustained frame times exceed 40ms (~25 FPS).
  */
 export class PerformanceMonitor {
   constructor({ onDowngrade }) {
@@ -115,9 +136,9 @@ export class PerformanceMonitor {
     const avg = this.samples.reduce((sum, v) => sum + v, 0) / this.samples.length;
     this.samples.length = 0;
 
-    if (avg > 0.038) {
+    if (avg > 0.042) {
       this.downgradeCount += 1;
-      this.cooldown = 4.0;
+      this.cooldown = 4.5;
       if (this.onDowngrade) {
         this.onDowngrade(this.downgradeCount);
       }

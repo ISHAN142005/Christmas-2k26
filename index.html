@@ -3,21 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#050817" />
+    <meta name="theme-color" content="#020510" />
 
-    <title>CHRISTMAS 2K26 — Enter the Christmas Universe</title>
+    <title>CHRISTMAS 2K26 — WHERE MAGIC COMES ALIVE</title>
     <meta
       name="description"
-      content="Step into a magical Christmas universe. Discover an interactive world of glowing stars, a spectacular particle Christmas tree and unforgettable Christmas wishes."
+      content="Enter a magical interactive 3D Christmas universe. Watch Santa's sleigh fly overhead, unwrap gifts from the sky, visit the North Pole workshop, seal a Dear Santa letter, and light up the sky with fireworks."
     />
 
     <!-- Open Graph / Social Sharing -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://ishan142005.github.io/Christmas-2k26/" />
-    <meta property="og:title" content="CHRISTMAS 2K26 — Enter the Christmas Universe" />
+    <meta property="og:title" content="CHRISTMAS 2K26 — WHERE MAGIC COMES ALIVE" />
     <meta
       property="og:description"
-      content="Step into a magical Christmas universe. Discover an interactive world of glowing stars, a spectacular particle Christmas tree and unforgettable Christmas wishes."
+      content="A little magic. A whole universe. Experience Santa's arrival, the North Pole workshop, Dear Santa letters, fireworks, and bespoke emerald & gold Christmas greetings."
     />
     <meta property="og:image" content="https://ishan142005.github.io/Christmas-2k26/assets/og-preview.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
@@ -26,20 +26,20 @@
 
     <!-- Twitter / X Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="CHRISTMAS 2K26 — Enter the Christmas Universe" />
+    <meta name="twitter:title" content="CHRISTMAS 2K26 — WHERE MAGIC COMES ALIVE" />
     <meta
       name="twitter:description"
-      content="Step into a magical Christmas universe. Discover an interactive world of glowing stars, a spectacular particle Christmas tree and unforgettable Christmas wishes."
+      content="A little magic. A whole universe. Step inside an interactive 3D Christmas film."
     />
     <meta name="twitter:image" content="https://ishan142005.github.io/Christmas-2k26/assets/og-preview.jpg" />
 
     <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
 
-    <!-- Premium Editorial Serif + Modern Sans Typography -->
+    <!-- Luxury Editorial Serif (Cinzel + Cormorant Garamond) & Refined Sans (Plus Jakarta Sans) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap"
       rel="stylesheet"
     />
   </head>
@@ -54,275 +54,648 @@
       <div class="fallback-content">
         <div class="fallback-star-emblem" aria-hidden="true">✦</div>
         <p class="fallback-eyebrow">CHRISTMAS 2K26</p>
-        <h2 class="fallback-title">Welcome to the Christmas Universe</h2>
+        <h2 class="fallback-title">Beyond the Ordinary.</h2>
         <p class="fallback-copy" id="webgl-fallback-reason">
           Your device does not currently have WebGL hardware acceleration enabled, so we prepared a
-          serene starlight atmosphere for you. You can still read the Christmas message and craft
-          personalized Christmas greetings below.
+          serene winter starlight atmosphere for you. You can still write a Dear Santa letter,
+          create a Christmas Moment card, and craft personalized greetings below.
         </p>
       </div>
     </div>
 
-    <!-- Subtle Vignette for Cinematic Framing -->
+    <!-- Subtle Anamorphic Film Vignette -->
     <div class="cinematic-vignette" aria-hidden="true"></div>
 
-    <!-- Desktop Custom Cursor & Subtle Sparkle Trail -->
+    <!-- Desktop Custom Cursor & Subtle Golden Glint Trail -->
     <canvas id="cursor-trail-canvas" class="cursor-trail-canvas" aria-hidden="true"></canvas>
     <div id="custom-cursor-ring" class="custom-cursor-ring" aria-hidden="true"></div>
     <div id="custom-cursor-dot" class="custom-cursor-dot" aria-hidden="true"></div>
 
     <!-- ===================================================================== -->
-    <!-- CINEMATIC OPENING EXPERIENCE OVERLAY                                  -->
+    <!-- 5-SCENE CINEMATIC OPENING FILM OVERLAY                                -->
     <!-- ===================================================================== -->
     <section
       id="intro-overlay"
       class="intro-overlay"
-      data-stage="opening"
-      aria-label="Opening Experience"
+      data-stage="unknown"
+      aria-label="Opening Cinematic Experience"
     >
       <button id="intro-skip-btn" class="intro-skip-btn" type="button">
         <span>Skip Intro</span>
         <i data-lucide="chevron-right" class="icon-xs"></i>
       </button>
 
+      <div class="intro-chapter" aria-live="polite">
+        <span id="intro-chapter-text" class="intro-chapter-text"></span>
+      </div>
+
       <div class="intro-content">
-        <p class="intro-eyebrow">THE MAGIC IS HERE.</p>
+        <div class="intro-crest" aria-hidden="true">✦</div>
         <h1 class="intro-title">CHRISTMAS 2K26</h1>
-        <p class="intro-subtitle">Enter the Christmas Universe</p>
+        <p class="intro-tagline">BEYOND THE ORDINARY.</p>
+        <div class="intro-rule" aria-hidden="true"></div>
+        <p class="intro-quote">&ldquo;Some magic is worth experiencing.&rdquo;</p>
 
         <button id="intro-enter-btn" class="intro-enter-btn" type="button">
           <span class="enter-btn-glow" aria-hidden="true"></span>
-          <span class="enter-btn-label">ENTER</span>
+          <span class="enter-btn-label">ENTER THE EXPERIENCE</span>
         </button>
       </div>
     </section>
 
     <!-- ===================================================================== -->
-    <!-- MINIMAL TOP HEADER                                                    -->
+    <!-- MINIMAL EDITORIAL TOP HEADER + LIVE COUNTDOWN + UTILITY CLUSTER       -->
     <!-- ===================================================================== -->
     <header id="top-header" class="top-header">
+      <div class="top-utility-left">
+        <button id="wonders-badge" class="utility-pill wonders-pill" type="button" title="Hidden Christmas Wonders Discovered">
+          <span class="utility-star" aria-hidden="true">✦</span>
+          <span id="wonders-count">0 / 6 Wonders</span>
+        </button>
+      </div>
+
       <div class="brand-lockup">
-        <span class="brand-star" aria-hidden="true">✦</span>
-        <span class="brand-title">CHRISTMAS 2K26</span>
+        <div class="brand-row">
+          <span class="brand-star" aria-hidden="true">✦</span>
+          <span class="brand-title">CHRISTMAS 2K26</span>
+          <span class="brand-star" aria-hidden="true">✦</span>
+        </div>
+        <p class="brand-subheading">A LITTLE MAGIC. A WHOLE UNIVERSE.</p>
+
+        <!-- Minimal Editorial Live Christmas Countdown -->
+        <div id="christmas-countdown" class="countdown-whisper" aria-label="Countdown to Christmas">
+          <div id="countdown-grid" class="countdown-grid">
+            <span class="cd-unit"><strong id="cd-days" class="cd-num">--</strong><small>d</small></span>
+            <span class="cd-sep" aria-hidden="true">·</span>
+            <span class="cd-unit"><strong id="cd-hours" class="cd-num">--</strong><small>h</small></span>
+            <span class="cd-sep" aria-hidden="true">·</span>
+            <span class="cd-unit"><strong id="cd-mins" class="cd-num">--</strong><small>m</small></span>
+            <span class="cd-sep" aria-hidden="true">·</span>
+            <span class="cd-unit"><strong id="cd-secs" class="cd-num">--</strong><small>s</small></span>
+            <span class="cd-label">to Christmas</span>
+          </div>
+          <div id="countdown-celebration" class="countdown-celebration" hidden>
+            ✦ MERRY CHRISTMAS! ✦
+          </div>
+        </div>
+      </div>
+
+      <div class="top-utility-right">
+        <div class="audio-cluster">
+          <button
+            id="ctrl-sound"
+            class="utility-pill"
+            type="button"
+            aria-pressed="false"
+            title="Toggle winter soundscape & SFX"
+          >
+            <span id="sound-icon-off" class="dock-icon"><i data-lucide="volume-x"></i></span>
+            <span id="sound-icon-on" class="dock-icon" hidden><i data-lucide="volume-2"></i></span>
+            <span id="sound-label" class="utility-label">Sound</span>
+          </button>
+          <input
+            id="volume-slider"
+            class="volume-slider"
+            type="range"
+            min="0"
+            max="1"
+            step="0.05"
+            value="0.8"
+            aria-label="Audio volume"
+            hidden
+          />
+        </div>
+
+        <button
+          id="ctrl-share"
+          class="utility-pill"
+          type="button"
+          aria-expanded="false"
+          aria-controls="share-popover"
+          title="Share Christmas 2K26"
+        >
+          <span class="dock-icon"><i data-lucide="share-2"></i></span>
+          <span class="utility-label">Share</span>
+        </button>
+
+        <!-- Share Popover anchored cleanly under top-right utility bar -->
+        <div id="share-popover" class="share-popover" role="dialog" aria-label="Share options" aria-hidden="true">
+          <p class="popover-title">Share the Universe</p>
+          <div class="popover-actions">
+            <button id="share-copy-btn" class="popover-btn" type="button">
+              <i data-lucide="copy" class="icon-sm"></i>
+              <span>Copy Link</span>
+            </button>
+            <button id="share-wa-btn" class="popover-btn" type="button">
+              <i data-lucide="message-circle" class="icon-sm"></i>
+              <span>WhatsApp</span>
+            </button>
+            <button id="share-native-btn" class="popover-btn" type="button">
+              <i data-lucide="send" class="icon-sm"></i>
+              <span>Share Sheet</span>
+            </button>
+          </div>
+        </div>
       </div>
 
       <div id="explore-badge" class="explore-badge" role="status">
         <span class="explore-dot" aria-hidden="true"></span>
-        <span>Explore Mode · Drag to orbit</span>
+        <span>Explore Mode · Drag to orbit · Scroll to zoom</span>
       </div>
     </header>
 
-    <!-- Subtle Interaction Hint (Auto-fades cleanly) -->
+    <!-- Auto-Fading Discovery Hint -->
     <div id="interaction-hint" class="interaction-hint" aria-hidden="true">
-      Click or tap the tree to awaken a burst of starlight
+      Explore the tree, golden crown star, floating envelope, snow globe, or summon Santa&rsquo;s sleigh
     </div>
 
-    <!-- Floating Wish Banner on Tree Click -->
+    <!-- Floating Poetic Wish / Event Banner -->
     <div id="tree-wish-banner" class="tree-wish-banner" role="status" aria-live="polite">
       <span class="wish-ornament" aria-hidden="true">✦</span>
       <p id="tree-wish-text" class="tree-wish-text"></p>
     </div>
 
+    <!-- Contextual Action Pill when a Gift lands from Santa's Sleigh -->
+    <button id="open-present-cta" class="floating-cta-pill" type="button" hidden>
+      <i data-lucide="gift" class="icon-sm"></i>
+      <span>Unwrap Santa&rsquo;s Present</span>
+    </button>
+
     <!-- ===================================================================== -->
-    <!-- FLOATING MINIMAL CONTROL DOCK                                         -->
+    <!-- CONTEXTUAL SUB-BARS (Camera Moments / North Pole Stations / Flight)   -->
     <!-- ===================================================================== -->
-    <nav id="control-dock" class="control-dock" aria-label="Christmas Universe Controls">
+    <div id="camera-bar" class="camera-bar" role="group" aria-label="Cinematic camera viewpoints">
+      <button class="cam-pill is-active" type="button" data-shot="hero"><span class="label-desktop">Hero Tree</span><span class="label-mobile">Hero</span></button>
+      <button class="cam-pill" type="button" data-shot="valley"><span class="label-desktop">Alpine Valley</span><span class="label-mobile">Valley</span></button>
+      <button class="cam-pill" type="button" data-shot="ornaments">Ornaments</button>
+      <button class="cam-pill" type="button" data-shot="star"><span class="label-desktop">Crown Star</span><span class="label-mobile">Star</span></button>
+      <button class="cam-pill" type="button" data-shot="lake"><span class="label-desktop">Frozen Lake</span><span class="label-mobile">Lake</span></button>
+    </div>
+
+    <!-- North Pole Workshop Interactive Stations Bar -->
+    <div id="workshop-bar" class="context-bar" role="group" aria-label="North Pole Workshop Stations" hidden>
+      <button class="cam-pill" type="button" data-station="giftStation">Gift Station</button>
+      <button class="cam-pill" type="button" data-station="toyBench">Toy Bench</button>
+      <button class="cam-pill" type="button" data-station="clock">Christmas Clock</button>
+      <button class="cam-pill" type="button" data-station="wishList">Wish List</button>
+      <button class="cam-pill" type="button" data-station="santaChair">Santa&rsquo;s Chair</button>
+      <button id="workshop-exit-btn" class="cam-pill cam-pill-gold" type="button">Return to Universe</button>
+    </div>
+
+    <!-- Reindeer Flight Experience HUD -->
+    <div id="flight-bar" class="context-bar" role="region" aria-label="Reindeer Flight Controls" hidden>
+      <span class="flight-status">✦ Soaring Across the Christmas Universe with Santa</span>
+      <button id="flight-exit-btn" class="cam-pill cam-pill-gold" type="button">Return to Valley</button>
+    </div>
+
+    <!-- Giant Floating Gift HUD -->
+    <div id="giant-gift-bar" class="context-bar" role="region" aria-label="Giant Gift Controls" hidden>
+      <button id="giant-gift-open-btn" class="cam-pill cam-pill-gold" type="button">✦ Open the Giant Gift</button>
+      <button id="giant-gift-exit-btn" class="cam-pill" type="button">Return to Valley</button>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MAIN 7-PILLAR LUXURY FLOATING NAVIGATION DOCK                         -->
+    <!-- ===================================================================== -->
+    <nav id="control-dock" class="control-dock" aria-label="Christmas Universe Navigation">
       <div class="dock-inner">
-        <button
-          id="ctrl-sound"
-          class="dock-btn"
-          type="button"
-          aria-pressed="false"
-          title="Toggle winter soundscape"
-        >
-          <span id="sound-icon-off" class="dock-icon">
-            <i data-lucide="volume-x"></i>
-          </span>
-          <span id="sound-icon-on" class="dock-icon" hidden>
-            <i data-lucide="volume-2"></i>
-          </span>
-          <span id="sound-label" class="dock-label">Sound</span>
-        </button>
-
-        <button
-          id="ctrl-explore"
-          class="dock-btn"
-          type="button"
-          aria-pressed="false"
-          title="Rotate and explore the tree in 360°"
-        >
+        <button id="nav-universe" class="dock-btn is-active" type="button" title="The Alpine Christmas Universe">
           <span class="dock-icon"><i data-lucide="compass"></i></span>
-          <span class="dock-label">Explore</span>
+          <span class="dock-label label-desktop">The Universe</span>
+          <span class="dock-label label-mobile">Universe</span>
         </button>
 
-        <button
-          id="ctrl-magic"
-          class="dock-btn"
-          type="button"
-          aria-pressed="false"
-          title="Expand tree into a cosmic cloud and reassemble"
-        >
+        <button id="nav-santa" class="dock-btn" type="button" title="Summon the Grand Santa Arrival & Gift Delivery">
           <span class="dock-icon"><i data-lucide="sparkles"></i></span>
-          <span class="dock-label label-desktop">Particle Magic</span>
-          <span class="dock-label label-mobile">Magic</span>
+          <span class="dock-label label-desktop">Santa&rsquo;s Arrival</span>
+          <span class="dock-label label-mobile">Santa</span>
         </button>
 
-        <button
-          id="ctrl-star"
-          class="dock-btn"
-          type="button"
-          title="Launch a shooting star across the night sky"
-        >
-          <span class="dock-icon"><i data-lucide="star"></i></span>
-          <span class="dock-label label-desktop">Shooting Star</span>
-          <span class="dock-label label-mobile">Star</span>
+        <button id="nav-northpole" class="dock-btn" type="button" title="Enter Santa's 3D North Pole Workshop">
+          <span class="dock-icon"><i data-lucide="home"></i></span>
+          <span class="dock-label label-desktop">North Pole</span>
+          <span class="dock-label label-mobile">Workshop</span>
         </button>
 
-        <button
-          id="ctrl-message"
-          class="dock-btn"
-          type="button"
-          title="Read the Christmas message"
-        >
+        <button id="nav-dearsanta" class="dock-btn" type="button" title="Write a Magical Letter to Santa">
           <span class="dock-icon"><i data-lucide="mail"></i></span>
-          <span class="dock-label">Message</span>
+          <span class="dock-label label-desktop">Dear Santa</span>
+          <span class="dock-label label-mobile">Letter</span>
+        </button>
+
+        <button id="nav-flight" class="dock-btn" type="button" title="Take Flight with Santa across the night sky">
+          <span class="dock-icon"><i data-lucide="wind"></i></span>
+          <span class="dock-label label-desktop">Take Flight</span>
+          <span class="dock-label label-mobile">Flight</span>
         </button>
 
         <button
-          id="ctrl-greeting"
-          class="dock-btn dock-btn-accent"
-          type="button"
-          title="Create your personalized Christmas greeting"
-        >
-          <span class="dock-icon"><i data-lucide="gift"></i></span>
-          <span class="dock-label label-desktop">Create Greeting</span>
-          <span class="dock-label label-mobile">Greeting</span>
-        </button>
-
-        <button
-          id="ctrl-share"
+          id="nav-magic"
           class="dock-btn"
           type="button"
           aria-expanded="false"
-          aria-controls="share-popover"
-          title="Share the Christmas Universe"
+          aria-controls="magic-popover"
+          title="Fireworks, Sky Writing, Particle Explosion, Story, Giant Gift & Memory Card"
         >
-          <span class="dock-icon"><i data-lucide="share-2"></i></span>
-          <span class="dock-label">Share</span>
+          <span class="dock-icon"><i data-lucide="wand-2"></i></span>
+          <span class="dock-label label-desktop">Christmas Magic</span>
+          <span class="dock-label label-mobile">Magic</span>
+        </button>
+
+        <button id="nav-greeting" class="dock-btn dock-btn-accent" type="button" title="Create a Bespoke Christmas Greeting Card">
+          <span class="dock-icon"><i data-lucide="gift"></i></span>
+          <span class="dock-label label-desktop">Create a Greeting</span>
+          <span class="dock-label label-mobile">Greeting</span>
         </button>
       </div>
 
-      <!-- Share Popover anchored cleanly above dock -->
-      <div id="share-popover" class="share-popover" role="dialog" aria-label="Share options" aria-hidden="true">
-        <p class="popover-title">Share the Magic</p>
-        <div class="popover-actions">
-          <button id="share-copy-btn" class="popover-btn" type="button">
-            <i data-lucide="copy" class="icon-sm"></i>
-            <span>Copy Link</span>
+      <!-- Christmas Magic Curated Experience Drawer -->
+      <div id="magic-popover" class="magic-popover" role="dialog" aria-label="Christmas Magic Experiences" aria-hidden="true">
+        <p class="popover-title">Christmas Magic Suite</p>
+        <div class="magic-grid">
+          <button id="magic-fireworks" class="magic-item" type="button">
+            <i data-lucide="flame" class="icon-sm"></i>
+            <span><strong>Light Up the Sky</strong><small>Grand Fireworks Show</small></span>
           </button>
-          <button id="share-wa-btn" class="popover-btn" type="button">
-            <i data-lucide="message-circle" class="icon-sm"></i>
-            <span>WhatsApp</span>
+          <button id="magic-skywriting" class="magic-item" type="button">
+            <i data-lucide="type" class="icon-sm"></i>
+            <span><strong>Message in the Sky</strong><small>Golden Starlight Writing</small></span>
           </button>
-          <button id="share-native-btn" class="popover-btn" type="button">
-            <i data-lucide="send" class="icon-sm"></i>
-            <span>Share Sheet</span>
+          <button id="magic-explosion" class="magic-item" type="button">
+            <i data-lucide="sparkles" class="icon-sm"></i>
+            <span><strong>Christmas Explosion</strong><small>Cosmic Particle Sphere</small></span>
+          </button>
+          <button id="magic-giantgift" class="magic-item" type="button">
+            <i data-lucide="package" class="icon-sm"></i>
+            <span><strong>The Giant Gift</strong><small>Unwrap Grand Celebration</small></span>
+          </button>
+          <button id="magic-story" class="magic-item" type="button">
+            <i data-lucide="book-open" class="icon-sm"></i>
+            <span><strong>Christmas Story</strong><small>The Night Before Christmas</small></span>
+          </button>
+          <button id="magic-memory" class="magic-item" type="button">
+            <i data-lucide="heart" class="icon-sm"></i>
+            <span><strong>Christmas Moment</strong><small>Create Memory Keepsake</small></span>
+          </button>
+          <button id="magic-star" class="magic-item" type="button">
+            <i data-lucide="star" class="icon-sm"></i>
+            <span><strong>Shooting Star</strong><small>Launch a Wish Star</small></span>
+          </button>
+          <button id="magic-message" class="magic-item" type="button">
+            <i data-lucide="scroll-text" class="icon-sm"></i>
+            <span><strong>Christmas Message</strong><small>Read the Winter Note</small></span>
+          </button>
+          <button id="magic-explore" class="magic-item" type="button">
+            <i data-lucide="orbit" class="icon-sm"></i>
+            <span><strong>360° Free Orbit</strong><small>Toggle Orbit Controls</small></span>
           </button>
         </div>
       </div>
     </nav>
 
     <!-- ===================================================================== -->
-    <!-- THE CHRISTMAS MESSAGE OVERLAY                                         -->
+    <!-- "DEAR SANTA..." ANIMATED ENVELOPE & LETTER MODAL                      -->
     <!-- ===================================================================== -->
-    <div
-      id="message-modal"
-      class="modal-backdrop"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="christmas-message-headline"
-      aria-hidden="true"
-    >
+    <div id="santa-letter-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="santa-letter-heading" aria-hidden="true">
+      <div class="modal-card letter-modal-shell">
+        <button id="santa-letter-close" class="modal-close-btn" type="button" aria-label="Close Dear Santa letter">
+          <i data-lucide="x" class="icon-sm"></i>
+        </button>
+
+        <div id="santa-letter-stage" class="letter-stage" data-stage="envelope">
+          <!-- STAGE 1: Interactive Wax-Sealed Cream & Gold Envelope -->
+          <div class="envelope-view">
+            <p class="letter-eyebrow">NORTH POLE CORRESPONDENCE · 2K26</p>
+            <h2 id="santa-letter-heading" class="letter-main-title">DEAR SANTA&hellip;</h2>
+            <button id="santa-envelope-btn" class="cream-envelope" type="button" aria-label="Unseal and open the letter to Santa">
+              <span class="envelope-flap" aria-hidden="true"></span>
+              <span class="envelope-flakes" aria-hidden="true">❄ &nbsp; ✦ &nbsp; ❄</span>
+              <span class="envelope-wax-seal" aria-hidden="true"><span>✦</span></span>
+              <span class="envelope-front-label">To: Santa Claus, North Pole</span>
+              <span class="envelope-tap-hint">Click to Unseal &amp; Open</span>
+            </button>
+          </div>
+
+          <!-- STAGE 2: Elegant Stationery Letter Writing Interface -->
+          <div class="stationery-view">
+            <div class="parchment-sheet">
+              <div class="parchment-border" aria-hidden="true"></div>
+              <p class="parchment-kicker">❄ &nbsp; NORTH POLE EXPRESS · CHRISTMAS 2K26 &nbsp; ❄</p>
+              <h3 class="parchment-salutation">Dear Santa,</h3>
+
+              <form id="santa-letter-form" class="parchment-form" novalidate>
+                <div class="parchment-row">
+                  <div class="parchment-field">
+                    <label for="letter-name">Your Name</label>
+                    <input id="letter-name" type="text" maxlength="40" placeholder="e.g. Clara" required />
+                  </div>
+                  <div class="parchment-field">
+                    <label for="letter-location">Your Location <small>(optional)</small></label>
+                    <input id="letter-location" type="text" maxlength="48" placeholder="e.g. Vienna, Austria" />
+                  </div>
+                </div>
+
+                <div class="parchment-field">
+                  <label for="letter-wish">Your Christmas Wish</label>
+                  <input id="letter-wish" type="text" maxlength="120" placeholder="What do you wish for this Christmas?" required />
+                  <div class="wish-chips" aria-label="Suggested Christmas wishes">
+                    <button type="button" class="wish-chip" data-wish="A peaceful winter filled with warmth and laughter">Peace &amp; Warmth</button>
+                    <button type="button" class="wish-chip" data-wish="Unforgettable memories with the people I love most">Memories with Loved Ones</button>
+                    <button type="button" class="wish-chip" data-wish="New adventures and bright beginnings in the coming year">Bright Beginnings</button>
+                    <button type="button" class="wish-chip" data-wish="A snowfall under the Northern Lights">Northern Lights Snowfall</button>
+                  </div>
+                </div>
+
+                <div class="parchment-field">
+                  <label for="letter-message">Your Message to Santa</label>
+                  <textarea id="letter-message" rows="3" maxlength="280" placeholder="Write a warm note for Christmas Eve..." required></textarea>
+                </div>
+
+                <p id="letter-error" class="form-error" role="alert" hidden></p>
+
+                <button type="submit" class="primary-gold-btn letter-submit-btn">
+                  <i data-lucide="sparkles" class="icon-sm"></i>
+                  <span>Fold &amp; Seal with Gold Wax</span>
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- STAGE 3: Folding & Sealed Gold Wax Confirmation -->
+          <div class="sealed-view">
+            <div class="sealed-envelope-emblem" aria-hidden="true">
+              <div class="gold-wax-medallion">✦</div>
+            </div>
+            <p class="letter-eyebrow">SEALED IN CHAMPAGNE GOLD</p>
+            <h3 class="sealed-headline">YOUR LETTER IS READY FOR THE NORTH POLE.</h3>
+            <p id="letter-sealed-summary" class="sealed-summary"></p>
+            <p class="sealed-honest-note">
+              Keep your illustrated letter as a holiday keepsake or share your personalized link with friends and family.
+            </p>
+            <div class="sealed-actions">
+              <button id="letter-download-btn" class="primary-gold-btn" type="button">
+                <i data-lucide="download" class="icon-sm"></i>
+                <span>Download Letter Image</span>
+              </button>
+              <button id="letter-copy-btn" class="secondary-glass-btn" type="button">
+                <i data-lucide="copy" class="icon-sm"></i>
+                <span>Copy Link</span>
+              </button>
+              <button id="letter-wa-btn" class="secondary-glass-btn" type="button">
+                <i data-lucide="message-circle" class="icon-sm"></i>
+                <span>WhatsApp</span>
+              </button>
+              <button id="letter-native-btn" class="secondary-glass-btn" type="button">
+                <i data-lucide="send" class="icon-sm"></i>
+                <span>Share</span>
+              </button>
+            </div>
+            <button id="letter-reset-btn" class="text-link-btn" type="button">Edit or write another letter</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- SKY WRITING MODAL — "CHRISTMAS MESSAGE IN THE SKY"                    -->
+    <!-- ===================================================================== -->
+    <div id="skywriting-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="skywriting-title" aria-hidden="true">
+      <div class="modal-card skywriting-card">
+        <button id="skywriting-close" class="modal-close-btn" type="button" aria-label="Close Sky Writing">
+          <i data-lucide="x" class="icon-sm"></i>
+        </button>
+        <p class="greeting-eyebrow">CELESTIAL STARLIGHT CALLIGRAPHY</p>
+        <h2 id="skywriting-title" class="greeting-title">MESSAGE IN THE SKY</h2>
+        <p class="skywriting-copy">Choose a phrase or write your own short message to form across the night sky in thousands of golden stars.</p>
+
+        <div class="sky-presets">
+          <button type="button" class="sky-preset-btn" data-sky="MERRY CHRISTMAS">MERRY CHRISTMAS</button>
+          <button type="button" class="sky-preset-btn" data-sky="SPREAD LOVE">SPREAD LOVE</button>
+          <button type="button" class="sky-preset-btn" data-sky="MAKE A WISH">MAKE A WISH</button>
+          <button type="button" class="sky-preset-btn" data-sky="BELIEVE IN MAGIC">BELIEVE IN MAGIC</button>
+        </div>
+
+        <form id="skywriting-form" class="skywriting-form">
+          <input
+            id="skywriting-input"
+            class="field-input"
+            type="text"
+            maxlength="24"
+            placeholder="Or type up to 24 characters..."
+          />
+          <button type="submit" class="primary-gold-btn">
+            <i data-lucide="sparkles" class="icon-sm"></i>
+            <span>Write in the Sky</span>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- GIANT CHRISTMAS GIFT CELEBRATION OVERLAY                              -->
+    <!-- ===================================================================== -->
+    <div id="giant-celebration-modal" class="modal-backdrop celebration-backdrop" role="dialog" aria-modal="true" aria-labelledby="giant-celebration-title" aria-hidden="true">
+      <div class="modal-card celebration-card">
+        <div class="confetti-layer" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div class="message-crest" aria-hidden="true">✦</div>
+        <p class="message-kicker">CHRISTMAS 2K26 · GRAND SURPRISE</p>
+        <h2 id="giant-celebration-title" class="celebration-headline">MERRY CHRISTMAS!</h2>
+        <div class="message-divider" aria-hidden="true"></div>
+        <p class="celebration-sub">May all your beautiful wishes find their way to you.</p>
+        <button id="giant-celebration-close" class="primary-gold-btn" type="button">
+          <i data-lucide="sparkles" class="icon-sm"></i>
+          <span>Continue Exploring</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- "YOUR LITTLE CHRISTMAS MOMENT" MEMORY CARD STUDIO                     -->
+    <!-- ===================================================================== -->
+    <div id="memory-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="memory-title" aria-hidden="true">
+      <div class="modal-card greeting-modal-card">
+        <button id="memory-close" class="modal-close-btn" type="button" aria-label="Close Memory Card creator">
+          <i data-lucide="x" class="icon-sm"></i>
+        </button>
+
+        <div class="greeting-header">
+          <p class="greeting-eyebrow">WINTER KEEPSAKE EDITION</p>
+          <h2 id="memory-title" class="greeting-title">YOUR LITTLE CHRISTMAS MOMENT</h2>
+        </div>
+
+        <div class="greeting-grid">
+          <form id="memory-form" class="greeting-form" novalidate>
+            <div class="field-group">
+              <label for="memory-name" class="field-label">Your Name</label>
+              <input id="memory-name" class="field-input" type="text" maxlength="40" placeholder="e.g. Sophia" required />
+            </div>
+            <div class="field-group">
+              <label for="memory-favourite" class="field-label">Favourite Christmas Memory</label>
+              <textarea id="memory-favourite" class="field-textarea" rows="3" maxlength="200" placeholder="Describe a cherished winter moment..." required></textarea>
+            </div>
+            <div class="field-group">
+              <label for="memory-message" class="field-label">Message for Someone Special</label>
+              <textarea id="memory-message" class="field-textarea" rows="2" maxlength="220" placeholder="Write a warm dedication..." required></textarea>
+            </div>
+            <p id="memory-error" class="form-error" role="alert" hidden></p>
+            <button type="submit" class="primary-gold-btn">
+              <i data-lucide="sparkles" class="icon-sm"></i>
+              <span>Create Keepsake Moment</span>
+            </button>
+          </form>
+
+          <div class="greeting-preview-column">
+            <div id="memory-card-preview" class="luxury-greeting-card memory-keepsake-card">
+              <div class="memory-snow-overlay" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <div class="card-inner-frame" aria-hidden="true"></div>
+              <div class="card-corner tl" aria-hidden="true"></div>
+              <div class="card-corner tr" aria-hidden="true"></div>
+              <div class="card-corner bl" aria-hidden="true"></div>
+              <div class="card-corner br" aria-hidden="true"></div>
+
+              <svg class="card-crest-svg" viewBox="0 0 80 42" fill="none" aria-hidden="true">
+                <path d="M40 4 L46 18 L60 22 L46 26 L40 38 L34 26 L20 22 L34 18 Z" stroke="currentColor" stroke-width="1.2" fill="rgba(242,201,120,0.22)" />
+                <path d="M6 34 Q24 24 40 32 Q56 24 74 34" stroke="currentColor" stroke-width="0.9" opacity="0.55" />
+              </svg>
+
+              <p class="card-kicker">YOUR LITTLE CHRISTMAS MOMENT · 2K26</p>
+              <p id="memory-prev-favourite" class="card-recipient memory-quote">
+                &ldquo;Gathering by the warm glow of the Christmas tree as winter snow falls quietly outside.&rdquo;
+              </p>
+              <div class="card-rule" aria-hidden="true"></div>
+              <p id="memory-prev-message" class="card-message">
+                May this season bring us many more unforgettable moments together.
+              </p>
+              <p id="memory-prev-author" class="card-sender">By Your Name</p>
+            </div>
+
+            <div class="greeting-share-actions">
+              <button id="memory-download-btn" class="secondary-glass-btn" type="button">
+                <i data-lucide="download" class="icon-sm"></i>
+                <span>Download</span>
+              </button>
+              <button id="memory-copy-btn" class="secondary-glass-btn" type="button">
+                <i data-lucide="copy" class="icon-sm"></i>
+                <span>Copy Link</span>
+              </button>
+              <button id="memory-wa-btn" class="secondary-glass-btn" type="button">
+                <i data-lucide="message-circle" class="icon-sm"></i>
+                <span>WhatsApp</span>
+              </button>
+              <button id="memory-native-btn" class="secondary-glass-btn" type="button">
+                <i data-lucide="send" class="icon-sm"></i>
+                <span>Share</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- "THE NIGHT BEFORE CHRISTMAS" 6-CHAPTER STORY OVERLAY                  -->
+    <!-- ===================================================================== -->
+    <div id="story-overlay" class="story-overlay" role="dialog" aria-label="The Night Before Christmas Story Mode" aria-hidden="true">
+      <div class="story-letterbox-top">
+        <span class="story-film-title">THE NIGHT BEFORE CHRISTMAS · AN ORIGINAL STORY</span>
+        <div class="story-top-actions">
+          <button id="story-sound-btn" class="story-btn" type="button">Sound Off</button>
+          <button id="story-exit-btn" class="story-btn story-btn-gold" type="button">Exit Story</button>
+        </div>
+      </div>
+
+      <div class="story-letterbox-bottom">
+        <div class="story-progress-track"><div id="story-progress-fill" class="story-progress-fill"></div></div>
+        <p id="story-chapter-num" class="story-chapter-num">CHAPTER I OF VI</p>
+        <h2 id="story-chapter-title" class="story-chapter-title">A quiet winter night.</h2>
+        <p id="story-chapter-text" class="story-chapter-text"></p>
+        <div class="story-nav-row">
+          <button id="story-prev-btn" class="story-btn" type="button">← Previous</button>
+          <button id="story-play-btn" class="story-btn" type="button">Pause</button>
+          <button id="story-next-btn" class="story-btn story-btn-gold" type="button">Next →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- NORTH POLE WISH LIST MODAL (Station D)                                -->
+    <!-- ===================================================================== -->
+    <div id="wishlist-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="wishlist-title" aria-hidden="true">
+      <div class="modal-card message-card">
+        <button id="wishlist-close" class="modal-close-btn" type="button" aria-label="Close Wish List">
+          <i data-lucide="x" class="icon-sm"></i>
+        </button>
+        <p class="message-kicker">NORTH POLE ARCHIVE · DECEMBER 2K26</p>
+        <div class="message-crest" aria-hidden="true">✦</div>
+        <h2 id="wishlist-title" class="message-headline">The Golden List of Winter Wishes</h2>
+        <ul class="wishlist-entries">
+          <li><span>Clara · Vienna</span> &mdash; &ldquo;Snowflakes glowing over quiet rooftops on Christmas Eve.&rdquo;</li>
+          <li><span>Liam · Reykjavik</span> &mdash; &ldquo;Emerald northern lights dancing above my family&rsquo;s cabin.&rdquo;</li>
+          <li><span>Aanya · Shimla</span> &mdash; &ldquo;Warm chai, cedar fires, and laughter echoing into the new year.&rdquo;</li>
+          <li><span>Mateo · Zurich</span> &mdash; &ldquo;A little extra kindness finding everyone who needs it tonight.&rdquo;</li>
+        </ul>
+        <button id="wishlist-add-btn" class="primary-gold-btn" type="button">
+          <i data-lucide="mail" class="icon-sm"></i>
+          <span>Add Your Wish to Dear Santa</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- THE CHRISTMAS MESSAGE OVERLAY (PRESERVED!)                            -->
+    <!-- ===================================================================== -->
+    <div id="message-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="christmas-message-headline" aria-hidden="true">
       <div class="modal-card message-card">
         <div class="message-particles" aria-hidden="true">
           <span></span><span></span><span></span><span></span><span></span><span></span>
         </div>
 
-        <button
-          id="message-close"
-          class="modal-close-btn"
-          type="button"
-          aria-label="Close Christmas message"
-        >
+        <button id="message-close" class="modal-close-btn" type="button" aria-label="Close Christmas message">
           <i data-lucide="x" class="icon-sm"></i>
         </button>
 
+        <p class="message-kicker">CHRISTMAS 2K26 · WINTER EDITION</p>
         <div class="message-crest" aria-hidden="true">✦</div>
         <h2 id="christmas-message-headline" class="message-headline">
           Somewhere between the stars and the snow, magic finds its way to us.
         </h2>
         <div class="message-divider" aria-hidden="true"></div>
         <p class="message-body">
-          May your world be filled with warmth, wonder, unforgettable moments and a little extra
-          magic.
+          May your world be filled with golden warmth, quiet alpine wonder, unforgettable moments
+          shared with the ones you love, and a little extra magic that lingers long after midnight.
         </p>
         <p class="message-signature">MERRY CHRISTMAS 2K26</p>
       </div>
     </div>
 
     <!-- ===================================================================== -->
-    <!-- PERSONALIZED GREETING BUILDER — "CREATE YOUR CHRISTMAS MAGIC"         -->
+    <!-- PERSONALIZED GREETING STUDIO — EMERALD & GOLD LUXURY CARD (PRESERVED!)-->
     <!-- ===================================================================== -->
-    <div
-      id="greeting-modal"
-      class="modal-backdrop"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="greeting-modal-title"
-      aria-hidden="true"
-    >
+    <div id="greeting-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="greeting-modal-title" aria-hidden="true">
       <div class="modal-card greeting-modal-card">
-        <button
-          id="greeting-close"
-          class="modal-close-btn"
-          type="button"
-          aria-label="Close greeting creator"
-        >
+        <button id="greeting-close" class="modal-close-btn" type="button" aria-label="Close greeting creator">
           <i data-lucide="x" class="icon-sm"></i>
         </button>
 
         <div class="greeting-header">
-          <p class="greeting-eyebrow">PERSONALIZED EXPERIENCE</p>
-          <h2 id="greeting-modal-title" class="greeting-title">CREATE YOUR CHRISTMAS MAGIC</h2>
+          <p class="greeting-eyebrow">BESPOKE EDITION · EMERALD &amp; GOLD</p>
+          <h2 id="greeting-modal-title" class="greeting-title">CRAFT A CHRISTMAS GREETING</h2>
         </div>
 
         <div class="greeting-grid">
           <form id="greeting-form" class="greeting-form" novalidate>
             <div class="field-group">
               <label for="greeting-sender" class="field-label">Your Name</label>
-              <input
-                id="greeting-sender"
-                name="sender"
-                type="text"
-                class="field-input"
-                maxlength="40"
-                autocomplete="name"
-                placeholder="e.g. Elena"
-                required
-              />
+              <input id="greeting-sender" name="sender" type="text" class="field-input" maxlength="40" autocomplete="name" placeholder="e.g. Elena" required />
             </div>
 
             <div class="field-group">
               <label for="greeting-recipient" class="field-label">Recipient's Name</label>
-              <input
-                id="greeting-recipient"
-                name="recipient"
-                type="text"
-                class="field-input"
-                maxlength="40"
-                placeholder="e.g. Marcus"
-                required
-              />
+              <input id="greeting-recipient" name="recipient" type="text" class="field-input" maxlength="40" placeholder="e.g. Marcus" required />
             </div>
 
             <div class="field-group">
@@ -330,35 +703,33 @@
                 <label for="greeting-message" class="field-label">Personal Message</label>
                 <span id="greeting-char-count" class="char-counter">0 / 280</span>
               </div>
-              <textarea
-                id="greeting-message"
-                name="message"
-                class="field-textarea"
-                rows="3"
-                maxlength="280"
-                placeholder="Write a heartfelt Christmas wish..."
-                required
-              ></textarea>
+              <textarea id="greeting-message" name="message" class="field-textarea" rows="3" maxlength="280" placeholder="Write a heartfelt Christmas wish..." required></textarea>
             </div>
 
             <p id="greeting-error" class="form-error" role="alert" hidden></p>
 
             <button type="submit" class="primary-gold-btn">
               <i data-lucide="sparkles" class="icon-sm"></i>
-              <span>Generate Greeting Card</span>
+              <span>Generate Luxury Card</span>
             </button>
           </form>
 
-          <!-- Live Luxury Foil Greeting Card Preview -->
           <div class="greeting-preview-column">
             <div id="greeting-card-preview" class="luxury-greeting-card">
+              <div class="card-inner-frame" aria-hidden="true"></div>
               <div class="card-corner tl" aria-hidden="true"></div>
               <div class="card-corner tr" aria-hidden="true"></div>
               <div class="card-corner bl" aria-hidden="true"></div>
               <div class="card-corner br" aria-hidden="true"></div>
 
-              <div class="card-crest" aria-hidden="true">✦</div>
-              <p class="card-kicker">CHRISTMAS 2K26</p>
+              <svg class="card-crest-svg" viewBox="0 0 80 42" fill="none" aria-hidden="true">
+                <path d="M40 3 L43.5 16.5 L57 20 L43.5 23.5 L40 37 L36.5 23.5 L23 20 L36.5 16.5 Z" stroke="currentColor" stroke-width="1.2" fill="rgba(242,201,120,0.2)" />
+                <path d="M8 20 Q20 14 29 20 Q20 26 8 20 Z" stroke="currentColor" stroke-width="0.9" opacity="0.7" />
+                <path d="M72 20 Q60 14 51 20 Q60 26 72 20 Z" stroke="currentColor" stroke-width="0.9" opacity="0.7" />
+                <circle cx="40" cy="20" r="2.2" fill="currentColor" />
+              </svg>
+
+              <p class="card-kicker">CHRISTMAS 2K26 · BEYOND THE ORDINARY</p>
               <p id="card-preview-recipient" class="card-recipient">Dearest Friend,</p>
               <p id="card-preview-message" class="card-message">
                 May your Christmas 2K26 glow with starlight, timeless warmth, and unforgettable
@@ -369,6 +740,10 @@
             </div>
 
             <div id="greeting-share-actions" class="greeting-share-actions">
+              <button id="greeting-download-btn" class="secondary-glass-btn" type="button">
+                <i data-lucide="download" class="icon-sm"></i>
+                <span>Download</span>
+              </button>
               <button id="greeting-copy-link" class="secondary-glass-btn" type="button">
                 <i data-lucide="copy" class="icon-sm"></i>
                 <span>Copy Link</span>
@@ -390,23 +765,23 @@
     <!-- ===================================================================== -->
     <!-- RECEIVED SHARED GREETING CARD MODAL (?g=...)                          -->
     <!-- ===================================================================== -->
-    <div
-      id="received-greeting-modal"
-      class="modal-backdrop"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="received-recipient"
-      aria-hidden="true"
-    >
+    <div id="received-greeting-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="received-recipient" aria-hidden="true">
       <div class="modal-card received-card-shell">
         <div class="luxury-greeting-card received-luxury-card">
+          <div class="card-inner-frame" aria-hidden="true"></div>
           <div class="card-corner tl" aria-hidden="true"></div>
           <div class="card-corner tr" aria-hidden="true"></div>
           <div class="card-corner bl" aria-hidden="true"></div>
           <div class="card-corner br" aria-hidden="true"></div>
 
-          <div class="card-crest" aria-hidden="true">✦</div>
-          <p class="card-kicker">A CHRISTMAS 2K26 WISH FOR YOU</p>
+          <svg class="card-crest-svg" viewBox="0 0 80 42" fill="none" aria-hidden="true">
+            <path d="M40 3 L43.5 16.5 L57 20 L43.5 23.5 L40 37 L36.5 23.5 L23 20 L36.5 16.5 Z" stroke="currentColor" stroke-width="1.2" fill="rgba(242,201,120,0.2)" />
+            <path d="M8 20 Q20 14 29 20 Q20 26 8 20 Z" stroke="currentColor" stroke-width="0.9" opacity="0.7" />
+            <path d="M72 20 Q60 14 51 20 Q60 26 72 20 Z" stroke="currentColor" stroke-width="0.9" opacity="0.7" />
+            <circle cx="40" cy="20" r="2.2" fill="currentColor" />
+          </svg>
+
+          <p class="card-kicker">A BESPOKE CHRISTMAS 2K26 WISH</p>
           <h2 id="received-recipient" class="card-recipient received-heading">For You</h2>
           <p id="received-message" class="card-message received-body"></p>
           <div class="card-rule" aria-hidden="true"></div>
@@ -416,7 +791,7 @@
         <div class="received-actions">
           <button id="received-enter-btn" class="primary-gold-btn" type="button">
             <i data-lucide="sparkles" class="icon-sm"></i>
-            <span>Enter the Christmas Universe</span>
+            <span>Enter the Experience</span>
           </button>
           <button id="received-create-btn" class="secondary-glass-btn" type="button">
             <i data-lucide="gift" class="icon-sm"></i>
