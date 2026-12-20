@@ -802,10 +802,10 @@ body.has-custom-cursor a {
   transform: translateX(-50%) translateY(0);
 }
 
-/* Floating Poetic Wish Banner (sits cleanly below Explore Mode badge) */
+/* Floating Poetic Wish Banner (sits cleanly below header & countdown pill) */
 .tree-wish-banner {
   position: fixed;
-  top: calc(6.9rem + var(--safe-top));
+  top: calc(7.6rem + var(--safe-top));
   left: 50%;
   transform: translateX(-50%) translateY(-10px);
   z-index: 18;
@@ -1641,7 +1641,7 @@ body.has-custom-cursor a {
   }
 
   .tree-wish-banner {
-    top: calc(6.5rem + var(--safe-top));
+    top: calc(8.6rem + var(--safe-top));
     border-radius: 18px;
     padding: 0.68rem 1rem;
   }
@@ -2469,7 +2469,10 @@ body.has-custom-cursor a {
 @media (max-width: 920px) {
   .top-utility-left { left: 0.75rem; }
   .top-utility-right { right: 0.75rem; }
-  .utility-label,
+  .utility-label { display: none; }
+}
+
+@media (max-width: 520px) {
   .volume-slider { display: none; }
 }
 
