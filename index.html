@@ -77,112 +77,225 @@
               <h1 class="sender-headline">Craft a Personalised Christmas Film</h1>
               <p class="sender-subhead">
                 Weave their name and your heartfelt words into an 8-scene 3D Christmas journey —
-                complete with Santa's arrival, the North Pole workshop, fireworks, and orchestral music.
+                choose from curated messages, spark a surprise, or write from the heart.
               </p>
             </header>
 
-            <!-- Form View -->
-            <section id="sender-form-view" class="studio-card" aria-label="Create a personalised Christmas surprise">
-              <form id="sender-surprise-form" class="studio-form" novalidate>
-                <div class="studio-grid-2">
-                  <label class="field-group">
-                    <span class="field-label">Receiver's Name <em class="req">*</em></span>
-                    <input
-                      id="sender-receiver-name"
-                      type="text"
-                      maxlength="40"
-                      required
-                      placeholder="e.g. Alex"
-                      autocomplete="off"
-                    />
-                  </label>
-                  <label class="field-group">
-                    <span class="field-label">Your Name <em class="req">*</em></span>
-                    <input
-                      id="sender-your-name"
-                      type="text"
-                      maxlength="40"
-                      required
-                      placeholder="e.g. Ishan"
-                      autocomplete="off"
-                    />
-                  </label>
-                </div>
-
-                <label class="field-group">
-                  <span class="field-label">Personalised Christmas Message <em class="req">*</em></span>
-                  <textarea
-                    id="sender-main-message"
-                    rows="2"
-                    maxlength="320"
-                    required
-                    placeholder="Wishing you a Christmas filled with happiness, warmth, and unforgettable memories..."
-                  ></textarea>
-                </label>
-
-                <label class="field-group">
-                  <span class="field-label">Special Personal Message <span class="opt">(Optional)</span></span>
-                  <textarea
-                    id="sender-special-message"
-                    rows="2"
-                    maxlength="260"
-                    placeholder="This Christmas, I just want to remind you how truly special you are to me."
-                  ></textarea>
-                </label>
-
-                <label class="field-group">
-                  <span class="field-label">Christmas Wishes <span class="opt">(Optional)</span></span>
-                  <input
-                    id="sender-wishes"
-                    type="text"
-                    maxlength="180"
-                    placeholder="May your days shine with laughter, peace, and magic in the year ahead."
-                  />
-                  <div class="wish-chips" aria-label="Suggested wishes">
-                    <button
-                      type="button"
-                      class="wish-chip"
-                      data-wish-chip="May your days be filled with happiness, laughter, success, and beautiful memories."
-                    >
-                      Joy &amp; Memories
-                    </button>
-                    <button
-                      type="button"
-                      class="wish-chip"
-                      data-wish-chip="Wishing you peace under winter stars and an extraordinary year ahead."
-                    >
-                      Peace &amp; Starlight
-                    </button>
-                    <button
-                      type="button"
-                      class="wish-chip"
-                      data-wish-chip="May every quiet dream in your heart find its way home this Christmas."
-                    >
-                      Heartfelt Dreams
-                    </button>
-                  </div>
-                </label>
-
-                <label class="field-group">
-                  <span class="field-label">Additional Details <span class="opt">(Optional · Date, City, or Postscript)</span></span>
-                  <input
-                    id="sender-details"
-                    type="text"
-                    maxlength="90"
-                    placeholder="e.g. Christmas Eve 2026 · Sent with endless warmth"
-                  />
-                </label>
-
-                <div class="studio-submit-row">
-                  <button type="submit" id="btn-create-surprise" class="btn-luxury-primary">
-                    CREATE MY CHRISTMAS SURPRISE
+            <!-- Form + Live Preview Workspace View -->
+            <section id="sender-form-view" class="studio-workspace" aria-label="Create a personalised Christmas surprise">
+              <!-- Left Column: Smart Composer -->
+              <div class="studio-card studio-composer-card">
+                <div class="composer-quickbar">
+                  <button type="button" id="btn-complete-surprise" class="btn-complete-surprise">
+                    <span aria-hidden="true">🎄</span> Create a Complete Surprise
+                  </button>
+                  <button type="button" id="btn-reset-messages" class="btn-reset-messages" title="Clear all three message fields">
+                    Reset
                   </button>
                 </div>
-              </form>
 
-              <div class="studio-footer-link">
-                <button type="button" id="btn-watch-demo-film" class="btn-text-whisper">
-                  Or preview the cinematic Christmas film first &rarr;
+                <form id="sender-surprise-form" class="studio-form" novalidate>
+                  <div class="studio-grid-2">
+                    <label class="field-group">
+                      <span class="field-head">
+                        <span class="field-label">Receiver's Name <em class="req">*</em></span>
+                      </span>
+                      <input
+                        id="sender-receiver-name"
+                        type="text"
+                        maxlength="40"
+                        required
+                        placeholder="e.g. Alex"
+                        autocomplete="off"
+                      />
+                    </label>
+                    <label class="field-group">
+                      <span class="field-head">
+                        <span class="field-label">Your Name <em class="req">*</em></span>
+                      </span>
+                      <input
+                        id="sender-your-name"
+                        type="text"
+                        maxlength="40"
+                        required
+                        placeholder="e.g. Ishan"
+                        autocomplete="off"
+                      />
+                    </label>
+                  </div>
+
+                  <!-- Field 1: Personalised Christmas Message -->
+                  <div class="field-group smart-field" data-smart-field="message">
+                    <div class="field-head">
+                      <label for="sender-main-message" class="field-label">
+                        Personalised Christmas Message <em class="req">*</em>
+                      </label>
+                      <span class="field-meta">
+                        <span id="badge-message" class="field-tone-badge" hidden></span>
+                        <span id="counter-message" class="char-counter">0 / 320</span>
+                      </span>
+                    </div>
+                    <textarea
+                      id="sender-main-message"
+                      rows="3"
+                      maxlength="320"
+                      required
+                      placeholder="Write your Christmas message, or choose a curated suggestion below..."
+                    ></textarea>
+                    <div class="smart-actions" role="group" aria-label="Christmas message helper actions">
+                      <button type="button" class="smart-action-btn smart-action-surprise" data-action="surprise" data-field="message">
+                        ✨ Surprise Me
+                      </button>
+                      <button type="button" class="smart-action-btn smart-action-explore" data-action="explore" data-field="message">
+                        Explore 10 Suggestions
+                      </button>
+                      <button type="button" class="smart-action-btn smart-action-custom" data-action="custom" data-field="message">
+                        ✍️ Write My Own
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Field 2: Special Personal Message -->
+                  <div class="field-group smart-field" data-smart-field="specialMessage">
+                    <div class="field-head">
+                      <label for="sender-special-message" class="field-label">
+                        Special Personal Message <span class="opt">(Optional)</span>
+                      </label>
+                      <span class="field-meta">
+                        <span id="badge-specialMessage" class="field-tone-badge" hidden></span>
+                        <span id="counter-specialMessage" class="char-counter">0 / 260</span>
+                      </span>
+                    </div>
+                    <textarea
+                      id="sender-special-message"
+                      rows="2"
+                      maxlength="260"
+                      placeholder="Add a meaningful personal note for someone special..."
+                    ></textarea>
+                    <div class="smart-actions" role="group" aria-label="Special personal message helper actions">
+                      <button type="button" class="smart-action-btn smart-action-surprise" data-action="surprise" data-field="specialMessage">
+                        ✨ Surprise Me
+                      </button>
+                      <button type="button" class="smart-action-btn smart-action-explore" data-action="explore" data-field="specialMessage">
+                        Explore 10 Suggestions
+                      </button>
+                      <button type="button" class="smart-action-btn smart-action-custom" data-action="custom" data-field="specialMessage">
+                        ✍️ Write My Own
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Field 3: Christmas Wishes -->
+                  <div class="field-group smart-field" data-smart-field="wishes">
+                    <div class="field-head">
+                      <label for="sender-wishes" class="field-label">
+                        Christmas Wishes <span class="opt">(Optional)</span>
+                      </label>
+                      <span class="field-meta">
+                        <span id="badge-wishes" class="field-tone-badge" hidden></span>
+                        <span id="counter-wishes" class="char-counter">0 / 220</span>
+                      </span>
+                    </div>
+                    <textarea
+                      id="sender-wishes"
+                      rows="2"
+                      maxlength="220"
+                      placeholder="Add a warm wish or blessing for the coming year..."
+                    ></textarea>
+                    <div class="smart-actions" role="group" aria-label="Christmas wishes helper actions">
+                      <button type="button" class="smart-action-btn smart-action-surprise" data-action="surprise" data-field="wishes">
+                        ✨ Surprise Me
+                      </button>
+                      <button type="button" class="smart-action-btn smart-action-explore" data-action="explore" data-field="wishes">
+                        Explore 10 Suggestions
+                      </button>
+                      <button type="button" class="smart-action-btn smart-action-custom" data-action="custom" data-field="wishes">
+                        ✍️ Write My Own
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Optional Additional Details -->
+                  <label class="field-group">
+                    <span class="field-head">
+                      <span class="field-label">Additional Details <span class="opt">(Optional · Date, City, or Postscript)</span></span>
+                      <span id="counter-details" class="char-counter">0 / 90</span>
+                    </span>
+                    <input
+                      id="sender-details"
+                      type="text"
+                      maxlength="90"
+                      placeholder="e.g. Christmas Eve 2K26 · Sent with endless warmth"
+                    />
+                  </label>
+
+                  <div class="studio-submit-row">
+                    <button type="submit" id="btn-create-surprise" class="btn-luxury-primary">
+                      CREATE MY CHRISTMAS SURPRISE
+                    </button>
+                  </div>
+                </form>
+
+                <div class="studio-footer-link">
+                  <button type="button" id="btn-watch-demo-film" class="btn-text-whisper">
+                    Or preview the cinematic Christmas film first &rarr;
+                  </button>
+                </div>
+              </div>
+
+              <!-- Right Column: Live Personalised Christmas Card Preview -->
+              <aside id="live-christmas-preview" class="live-preview-card" aria-label="Live Christmas card preview">
+                <div class="live-preview-header">
+                  <span class="live-dot" aria-hidden="true"></span>
+                  <span class="live-preview-kicker">LIVE CHRISTMAS CARD PREVIEW</span>
+                </div>
+                <div class="live-preview-paper">
+                  <div class="preview-ornament-top" aria-hidden="true">✦</div>
+                  <h2 id="preview-headline" class="preview-headline">MERRY CHRISTMAS!</h2>
+                  <p id="preview-salutation" class="preview-salutation"></p>
+                  <p id="preview-body" class="preview-body is-empty">Your personalised Christmas message will appear here as you compose it.</p>
+                  <p id="preview-special" class="preview-special" hidden></p>
+                  <p id="preview-wishes" class="preview-wishes" hidden></p>
+                  <div class="preview-signature">
+                    <span class="preview-sig-label">With love,</span>
+                    <span id="preview-sender" class="preview-sig-name">Your Name</span>
+                  </div>
+                  <p id="preview-details" class="preview-details" hidden></p>
+                </div>
+                <p class="live-preview-hint">
+                  Everything shown here will appear exactly as written inside Scene V &amp; Scene VIII of their film.
+                </p>
+              </aside>
+            </section>
+
+            <!-- Preview Before Sharing: Final Confirmation View -->
+            <section id="sender-confirm-view" class="studio-card studio-confirm" hidden aria-live="polite">
+              <div class="result-crest" aria-hidden="true">✦</div>
+              <p class="eyebrow">FINAL CONFIRMATION PREVIEW</p>
+              <h2 class="result-title">Review Your Personalised Christmas Message</h2>
+              <p class="confirm-subtitle">
+                Verify every word below before sealing your permanent shareable Christmas film link.
+              </p>
+
+              <div class="live-preview-paper confirm-paper">
+                <h3 id="confirm-headline" class="preview-headline"></h3>
+                <p id="confirm-salutation" class="preview-salutation"></p>
+                <p id="confirm-body" class="preview-body"></p>
+                <p id="confirm-special" class="preview-special" hidden></p>
+                <p id="confirm-wishes" class="preview-wishes" hidden></p>
+                <div class="preview-signature">
+                  <span class="preview-sig-label">With love,</span>
+                  <span id="confirm-sender" class="preview-sig-name"></span>
+                </div>
+                <p id="confirm-details" class="preview-details" hidden></p>
+              </div>
+
+              <div class="confirm-actions">
+                <button type="button" id="btn-confirm-generate" class="btn-luxury-primary">
+                  CONFIRM &amp; GENERATE SHARE LINK
+                </button>
+                <button type="button" id="btn-back-to-edit" class="btn-text-whisper">
+                  &larr; Back to edit messages
                 </button>
               </div>
             </section>
@@ -223,6 +336,35 @@
           </div>
         </div>
       </main>
+
+      <!-- Compact Luxury 10-Suggestion Browser Modal (Collapsed by Default) -->
+      <div
+        id="suggestion-browser-modal"
+        class="suggestion-modal-backdrop"
+        hidden
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="suggestion-modal-title"
+      >
+        <div class="suggestion-modal-panel">
+          <div class="suggestion-modal-header">
+            <div>
+              <p class="eyebrow">CURATED COLLECTION · 10 OPTIONS</p>
+              <h3 id="suggestion-modal-title" class="suggestion-modal-title">Christmas Message</h3>
+              <p id="suggestion-modal-subtitle" class="suggestion-modal-sub"></p>
+            </div>
+            <div class="suggestion-modal-header-actions">
+              <button type="button" id="btn-modal-random-pick" class="smart-action-btn smart-action-surprise">
+                ✨ Random Pick
+              </button>
+              <button type="button" id="btn-close-suggestion-modal" class="modal-close-btn suggestion-close-btn" aria-label="Close suggestions">
+                &times;
+              </button>
+            </div>
+          </div>
+          <div id="suggestion-cards-grid" class="suggestion-cards-grid"></div>
+        </div>
+      </div>
 
       <!-- =====================================================================
            EXPERIENCE 2: RECEIVER WELCOME SCREEN (Personalised link entry)

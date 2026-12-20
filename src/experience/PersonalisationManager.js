@@ -12,7 +12,7 @@ export const PERSONALISATION_LIMITS = {
   sender: 40,
   message: 320,
   specialMessage: 260,
-  wishes: 180,
+  wishes: 220,
   details: 90
 };
 
@@ -70,7 +70,7 @@ export class PersonalisationManager {
 
       // 1. Primary Ultimate Cinematic payload (?s=...)
       const sRaw = params.get('s');
-      if (sRaw && sRaw.length <= 2400) {
+      if (sRaw && sRaw.length <= 4200) {
         const parsed = JSON.parse(decodeBase64Url(sRaw));
         if (parsed && typeof parsed === 'object') {
           const receiver = sanitize(parsed.r, PERSONALISATION_LIMITS.receiver);
